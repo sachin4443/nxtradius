@@ -94,6 +94,16 @@ User Secrets JSON (Visual Studio):
 dotnet test server/NxtRadius.sln
 ```
 
+## Deploy on this Windows IIS server (one command)
+
+Run **Command Prompt as Administrator** in the repo folder:
+
+```bash
+deploy-iis.bat -Ssl -Email you@example.com
+```
+
+`deploy\deploy-iis.ps1` builds everything, creates its **own** app pool and IIS site `NXT-Radius-Web` (`C:\inetpub\nxtradius`) bound only to `nxtradius.com` / `www.nxtradius.com` (it stops if another site already uses those names – other sites are never changed), sets the pool to *AlwaysRunning* with no idle timeout, asks once for the Gmail App Password (stored only in `appsettings.Production.json` on the server), then gets a Let's Encrypt certificate with win-acme and switches on HTTP→HTTPS redirect. Run `deploy-iis.bat` again after every `git pull` to update; settings and certificate are kept.
+
 ## Production build & deployment (Windows IIS / Plesk)
 
 The published folder is a single ASP.NET Core application that serves both the prerendered website (from `wwwroot`) and the enquiry API.

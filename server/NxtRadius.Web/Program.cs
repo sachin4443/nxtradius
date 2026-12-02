@@ -77,6 +77,9 @@ builder.Services.AddRateLimiter(o =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(15), QueueLimit = 0 }));
 });
 
+if (builder.Configuration.GetValue<bool>("Https:Redirect"))
+    builder.Services.AddHttpsRedirection(o => { o.HttpsPort = builder.Configuration.GetValue("Https:Port", 443); o.RedirectStatusCode = StatusCodes.Status308PermanentRedirect; });
+
 var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 if (origins.Length > 0)
     builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).WithMethods("POST").WithHeaders("Content-Type")));
@@ -86,7 +89,24 @@ var app = builder.Build();
 await DatabaseInitializer.InitializeAsync(app.Services, app.Configuration, app.Logger);
 
 if (app.Configuration.GetValue<bool>("Proxy:TrustForwardedHeaders")) app.UseForwardedHeaders();
-if (!app.Environment.IsDevelopment()) app.UseHsts();
+
+// Let's Encrypt / win-acme HTTP validation files (<site folder>/.well-known/acme-challenge/<token>)
+var acmeDir = Path.Combine(app.Environment.ContentRootPath, ".well-known", "acme-challenge");
+try { Directory.CreateDirectory(acmeDir); } catch { /* read-only folder – SSL validation then needs win-acme self-hosting */ }
+app.MapGet("/.well-known/acme-challenge/{token}", (string token) =>
+{
+    // tokens are base64url – reject anything else (no path traversal)
+    if (!System.Text.RegularExpressions.Regex.IsMatch(token, "^[A-Za-z0-9_-]{8,256}$")) return Results.NotFound();
+    var file = Path.Combine(acmeDir, token);
+    return File.Exists(file) ? Results.Text(File.ReadAllText(file), "text/plain") : Results.NotFound();
+});
+
+// After SSL is installed set "Https:Redirect": true (deploy script: -EnableHttpsRedirect)
+if (app.Configuration.GetValue<bool>("Https:Redirect"))
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
 
 app.Use(async (ctx, next) =>
 {
