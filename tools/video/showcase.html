@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:#f3f6fd;font-family:Manrope,sans-serif;color:#0a1633}
+.scene{position:absolute;inset:0;opacity:0}
+.bg{position:absolute;inset:0;background:radial-gradient(900px 500px at 85% -10%,#dfe8ff,transparent 60%),radial-gradient(700px 500px at -10% 110%,#e3f6ff,transparent 60%),#f6f8fd}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(31,94,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(31,94,255,.06) 1px,transparent 1px);background-size:48px 48px}
+.frame{position:absolute;left:150px;top:70px;width:980px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 40px 80px -30px rgba(16,36,94,.45),0 0 0 1px #dfe6f3}
+.frame.phone{left:auto;right:470px;width:300px;border-radius:30px;border:9px solid #0f1b3d;top:40px}
+.bar{height:30px;background:#f4f6fb;border-bottom:1px solid #e5eaf3;display:flex;align-items:center;gap:6px;padding:0 12px}
+.bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar span{margin-left:10px;font-size:12px;color:#8a94ad;background:#fff;border:1px solid #e5eaf3;border-radius:7px;padding:2px 10px}
+.shot{overflow:hidden;height:582px}.phone .shot{height:620px}
+.shot img{width:100%;display:block;transform-origin:50% 0}
+.cap{position:absolute;left:60px;bottom:48px;max-width:560px;background:rgba(10,22,51,.94);color:#fff;border-radius:18px;padding:22px 26px;box-shadow:0 30px 60px -20px rgba(10,22,51,.6)}
+.cap .k{font:800 12px Manrope;letter-spacing:.16em;text-transform:uppercase;color:#7fb1ff;margin-bottom:8px}
+.cap h2{font:700 27px/1.2 Sora;margin-bottom:6px}
+.cap p{font:500 16px/1.45 Manrope;color:#c7d3f0}
+.logo{position:absolute;right:34px;top:22px;height:38px;filter:drop-shadow(0 4px 10px rgba(16,36,94,.15))}
+.prog{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,#1f5eff,#6c4cf5);width:0}
+.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 120px}
+.title img{height:96px;margin-bottom:34px}
+.title .tag{font:800 14px Manrope;letter-spacing:.18em;text-transform:uppercase;color:#1f5eff;background:#e8efff;border:1px solid #d3e0ff;border-radius:99px;padding:8px 16px;margin-bottom:22px}
+.title h1{font:700 54px/1.1 Sora;margin-bottom:18px}
+.title p{font:600 22px/1.45 Manrope;color:#5b6785;max-width:860px}
+.title .cta{margin-top:30px;font:700 20px Manrope;color:#fff;background:linear-gradient(120deg,#1f5eff,#6c4cf5);padding:16px 30px;border-radius:14px}
+.title .url{margin-top:18px;font:700 18px Manrope;color:#ff7a1a}
+</style></head>
+<body><div id="stage"></div>
+<script>
+// window.CONFIG = { product, tagline, url, logo, scenes:[{img, title, text, kind:'desktop'|'phone'}] }
+const S = 4.8, X = 0.6, INTRO = 3.6, OUTRO = 4.2;
+function el(h){const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild}
+function build(c){
+  const st=document.getElementById('stage'); const anims=[]; let t=0;
+  const fade=(node,start,dur)=>{anims.push(node.animate([{opacity:0},{opacity:1,offset:X/dur},{opacity:1,offset:1-X/dur},{opacity:0}],{delay:start*1000,duration:dur*1000,fill:'both'}));};
+  // intro
+  const intro=el(`<div class="scene"><div class="bg"></div><div class="grid"></div><div class="title"><img src="${c.logo}"><div class="tag">Product showcase</div><h1>${c.product}</h1><p>${c.tagline}</p></div></div>`);
+  st.appendChild(intro); fade(intro,0,INTRO+X);
+  anims.push(intro.querySelector('.title').animate([{transform:'scale(.96)'},{transform:'scale(1)'}],{duration:INTRO*1000,fill:'both'}));
+  t=INTRO;
+  c.scenes.forEach((s,i)=>{
+    const phone=s.kind==='phone';
+    const n=el(`<div class="scene"><div class="bg"></div><div class="grid"></div>
+      <div class="frame ${phone?'phone':''}">${phone?'':`<div class="bar"><i></i><i></i><i></i><span>${c.product} · ${s.title}</span></div>`}<div class="shot"><img src="${s.img}"></div></div>
+      <img class="logo" src="${c.logo}">
+      <div class="cap"><div class="k">${String(i+1).padStart(2,'0')} / ${String(c.scenes.length).padStart(2,'0')}</div><h2>${s.title}</h2><p>${s.text}</p></div></div>`);
+    st.appendChild(n); fade(n,t,S+X);
+    const img=n.querySelector('.shot img'); const dir=i%2?1:-1;
+    anims.push(img.animate([{transform:`scale(1.0) translate(0,0)`},{transform:`scale(1.12) translate(${dir*2}%,${phone?-4:-2}%)`}],{delay:t*1000,duration:(S+X)*1000,fill:'both',easing:'ease-in-out'}));
+    anims.push(n.querySelector('.frame').animate([{transform:'translateY(18px)'},{transform:'translateY(0)'}],{delay:t*1000,duration:900,fill:'both',easing:'cubic-bezier(.2,.7,.2,1)'}));
+    anims.push(n.querySelector('.cap').animate([{opacity:0,transform:'translateX(-30px)'},{opacity:1,transform:'none'}],{delay:(t+0.5)*1000,duration:700,fill:'both',easing:'cubic-bezier(.2,.7,.2,1)'}));
+    t+=S;
+  });
+  const out=el(`<div class="scene"><div class="bg"></div><div class="grid"></div><div class="title"><img src="${c.logo}"><h1>See ${c.short} live</h1><p>Book a personalised demo with your own scenarios – pricing, deployment and customisation included.</p><div class="cta">Request a free demo</div><div class="url">${c.url}</div></div></div>`);
+  st.appendChild(out); fade(out,t,OUTRO+X);
+  t+=OUTRO;
+  const p=el('<div class="prog"></div>'); document.body.appendChild(p);
+  anims.push(p.animate([{width:'0%'},{width:'100%'}],{duration:t*1000,fill:'both'}));
+  anims.forEach(a=>a.pause());
+  window.TOTAL=t; window.seek=(sec)=>anims.forEach(a=>a.currentTime=sec*1000);
+}
+build(window.CONFIG);
+</script></body></html>

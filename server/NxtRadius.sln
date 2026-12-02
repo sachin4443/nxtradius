@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NxtRadius.Web", "NxtRadius.Web\NxtRadius.Web.csproj", "{6617A051-562C-4847-85AC-52BA2CF9D3BE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NxtRadius.Web.Tests", "NxtRadius.Web.Tests\NxtRadius.Web.Tests.csproj", "{D463A3E8-4022-43A7-BD5D-B78EFC86E0B6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6617A051-562C-4847-85AC-52BA2CF9D3BE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6617A051-562C-4847-85AC-52BA2CF9D3BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6617A051-562C-4847-85AC-52BA2CF9D3BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6617A051-562C-4847-85AC-52BA2CF9D3BE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D463A3E8-4022-43A7-BD5D-B78EFC86E0B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D463A3E8-4022-43A7-BD5D-B78EFC86E0B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D463A3E8-4022-43A7-BD5D-B78EFC86E0B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D463A3E8-4022-43A7-BD5D-B78EFC86E0B6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

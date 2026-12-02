@@ -1,0 +1,22 @@
+# secrets – never commit
+.env
+.env.*
+!.env.example
+**/appsettings.Production.json
+**/appsettings.Local.json
+*.pfx
+
+# build output
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+server/**/bin/
+server/**/obj/
+server/NxtRadius.Web/wwwroot/
+publish/
+*.log
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

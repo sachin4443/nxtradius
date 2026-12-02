@@ -1,0 +1,244 @@
+{
+ "nxt-radius": [
+  {
+   "name": "dashboard",
+   "w": 1440,
+   "h": 900
+  },
+  {
+   "name": "subscribers",
+   "w": 1440,
+   "h": 900
+  },
+  {
+   "name": "nas-mikrotik-cisco",
+   "w": 1440,
+   "h": 900
+  },
+  {
+   "name": "packages",
+   "w": 1440,
+   "h": 900
+  },
+  {
+   "name": "login",
+   "w": 1440,
+   "h": 900
+  },
+  {
+   "name": "customer-portal",
+   "w": 1440,
+   "h": 900
+  }
+ ],
+ "nxt-hotspot": [
+  {
+   "name": "dashboard",
+   "w": 1366,
+   "h": 820
+  },
+  {
+   "name": "captive-portal",
+   "w": 780,
+   "h": 1688
+  },
+  {
+   "name": "nas",
+   "w": 1366,
+   "h": 820
+  },
+  {
+   "name": "wifi-networks",
+   "w": 1366,
+   "h": 820
+  },
+  {
+   "name": "packages",
+   "w": 1366,
+   "h": 820
+  },
+  {
+   "name": "vouchers",
+   "w": 1366,
+   "h": 820
+  },
+  {
+   "name": "active-sessions",
+   "w": 1366,
+   "h": 820
+  },
+  {
+   "name": "branding",
+   "w": 1366,
+   "h": 820
+  },
+  {
+   "name": "radius-monitor",
+   "w": 1366,
+   "h": 820
+  },
+  {
+   "name": "organizations",
+   "w": 1366,
+   "h": 820
+  }
+ ],
+ "inventory-erp": [
+  {
+   "name": "dashboard",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "products",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "purchase-order",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "current-stock",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "stock-ledger",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "pos",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "asset-register",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "report-builder",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "tally",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "barcode-labels",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "batches-expiry",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "mobile",
+   "w": 780,
+   "h": 1688
+  }
+ ],
+ "task-management": [
+  {
+   "name": "dashboard",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "my-tasks",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "task-detail",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "update-progress",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "team",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "workload",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "users-approval",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "create-user",
+   "w": 1600,
+   "h": 1000
+  }
+ ],
+ "nijmitra": [
+  {
+   "name": "dashboard",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "name": "expenses",
+   "w": 1600,
+   "h": 900
+  },
+  {
+   "name": "documents",
+   "w": 1600,
+   "h": 900
+  },
+  {
+   "name": "udhar",
+   "w": 1600,
+   "h": 900
+  },
+  {
+   "name": "calendar",
+   "w": 1600,
+   "h": 900
+  },
+  {
+   "name": "chat",
+   "w": 1600,
+   "h": 900
+  },
+  {
+   "name": "passwords-mobile",
+   "w": 1080,
+   "h": 1920
+  }
+ ],
+ "ecommerce-suite": [
+  {
+   "name": "home",
+   "w": 1440,
+   "h": 900
+  },
+  {
+   "name": "vendor-onboarding",
+   "w": 1440,
+   "h": 900
+  },
+  {
+   "name": "mobile",
+   "w": 780,
+   "h": 1688
+  }
+ ]
+}
