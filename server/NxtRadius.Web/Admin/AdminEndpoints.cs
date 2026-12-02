@@ -62,16 +62,20 @@ public static class AdminEndpoints
         a.MapGet("/stats", async (AppDbContext db) =>
         {
             var now = DateTimeOffset.UtcNow;
+            // PostgreSQL timestamptz accepts only UTC offsets – never use DateTime/local dates here.
+            var todayUtc = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero);
+            var from14 = todayUtc.AddDays(-13);
+            var from7 = now.AddDays(-7);
             var q = db.Enquiries.Where(e => e.Status != "Spam");
             return Results.Ok(new
             {
                 total = await q.CountAsync(),
                 newCount = await q.CountAsync(e => e.Status == "New"),
-                today = await q.CountAsync(e => e.CreatedAt >= now.Date),
-                last7Days = await q.CountAsync(e => e.CreatedAt >= now.AddDays(-7)),
+                today = await q.CountAsync(e => e.CreatedAt >= todayUtc),
+                last7Days = await q.CountAsync(e => e.CreatedAt >= from7),
                 byType = await q.GroupBy(e => e.EnquiryType).Select(x => new { name = x.Key, count = x.Count() }).OrderByDescending(x => x.count).ToListAsync(),
                 byProduct = await q.GroupBy(e => e.ProductName).Select(x => new { name = x.Key, count = x.Count() }).OrderByDescending(x => x.count).Take(8).ToListAsync(),
-                daily = (await q.Where(e => e.CreatedAt >= now.AddDays(-13).Date).Select(e => e.CreatedAt).ToListAsync())
+                daily = (await q.Where(e => e.CreatedAt >= from14).Select(e => e.CreatedAt).ToListAsync())
                         .GroupBy(d => d.UtcDateTime.Date).Select(x => new { date = x.Key.ToString("yyyy-MM-dd"), count = x.Count() }).OrderBy(x => x.date),
                 recent = await db.Enquiries.OrderByDescending(e => e.CreatedAt).Take(6)
                         .Select(e => new { e.Id, e.CreatedAt, e.Name, e.Company, e.ProductName, e.EnquiryType, e.Status }).ToListAsync(),
