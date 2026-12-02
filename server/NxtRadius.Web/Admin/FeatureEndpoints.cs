@@ -250,14 +250,20 @@ public static partial class FeatureEndpoints
                 await mail.SendAsync(cfg.Smtp, [new(to, null, "NXT RADIUS – test email", JobAlertService.Shell("Email is working ✔", "<p>This is a test email from your website. Enquiries will be delivered to <strong>" + WebUtility.HtmlEncode(cfg.Recipient) + "</strong>.</p>", SiteUrl(http.Request)), "Test email from the NXT RADIUS website.")], CancellationToken.None);
                 return Results.Ok(new { message = $"Test email sent to {to}." });
             }
-            catch (Exception ex)
+            catch (Exception outer)
             {
+                var ex = outer is SmtpSetupException se ? se.InnerException! : outer;
+                var log = (outer as SmtpSetupException)?.Transcript ?? "";
                 var hint = ex.Message.Contains("535") || ex.Message.Contains("Authentication", StringComparison.OrdinalIgnoreCase)
                     ? " Gmail rejected the login – use a 16-character App Password (Google Account → Security → 2-Step Verification → App passwords), not your normal password."
-                    : ex.Message.Contains("connect", StringComparison.OrdinalIgnoreCase) || ex is System.Net.Sockets.SocketException
-                    ? " The server could not reach the SMTP host – check that outbound port 587 is allowed by the firewall."
+                    : ex is MailKit.Security.SslHandshakeException || ex.Message.Contains("SSL", StringComparison.OrdinalIgnoreCase) || ex.Message.Contains("TLS", StringComparison.OrdinalIgnoreCase)
+                    ? " The secure (TLS) handshake failed – make sure TLS 1.2 is enabled on the server and no antivirus/proxy is scanning outgoing mail. Try port 465."
+                    : ex is System.Net.Sockets.SocketException
+                    ? " The server could not reach the SMTP host – check that outbound ports 587/465 are allowed by the firewall."
+                    : ex is MailKit.ServiceNotConnectedException || ex.Message.Contains("disconnected", StringComparison.OrdinalIgnoreCase)
+                    ? " Gmail closed the connection. Try port 465 (STARTTLS off). If it still fails, see the SMTP log below."
                     : "";
-                return Results.Json(new { message = "Sending failed: " + ex.Message + hint }, statusCode: 502);
+                return Results.Json(new { message = "Sending failed: " + ex.GetType().Name + ": " + ex.Message + hint, log }, statusCode: 502);
             }
         });
 

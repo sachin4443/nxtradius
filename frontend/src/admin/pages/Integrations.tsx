@@ -11,7 +11,7 @@ interface Data {
 export default function Integrations() {
   const [d, setD] = useState<Data | null>(null);
   const [pwd, setPwd] = useState(''); const [key, setKey] = useState(''); const [show, setShow] = useState(false);
-  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; t: string; log?: string } | null>(null);
   const [testTo, setTestTo] = useState(''); const [testing, setTesting] = useState(false);
   const load = () => api<Data>('/integrations').then(setD).catch((e) => setMsg({ ok: false, t: e.message }));
   useEffect(() => { load(); }, []);
@@ -27,14 +27,14 @@ export default function Integrations() {
   const test = async () => {
     setTesting(true); setMsg(null);
     try { const r = await api<{ message: string }>('/integrations/test-email', { method: 'POST', json: { to: testTo } }); setMsg({ ok: true, t: r.message }); }
-    catch (e) { setMsg({ ok: false, t: (e as Error).message }); } finally { setTesting(false); }
+    catch (e) { setMsg({ ok: false, t: (e as Error).message, log: String((e as { data?: { log?: string } }).data?.log ?? '') }); } finally { setTesting(false); }
   };
   return (
     <>
       <div className="adm-head"><div><h1>Email & AI</h1><p>Where enquiries are emailed, and how the website chatbot answers.</p></div>
         <button className="btn btn-primary btn-sm" onClick={() => save()} disabled={busy}>{busy ? <Loader2 className="spin" size={15} /> : <Save size={15} />} Save</button>
       </div>
-      {msg && <div className={`alert ${msg.ok ? 'alert-success' : 'alert-danger'} d-flex gap-2`}>{msg.ok ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />} <span>{msg.t}</span></div>}
+      {msg && <div className={`alert ${msg.ok ? 'alert-success' : 'alert-danger'} d-flex gap-2`}>{msg.ok ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />} <div style={{ minWidth: 0 }}><span>{msg.t}</span>{msg.log && <pre style={{ margin: '8px 0 0', fontSize: '.75rem', whiteSpace: 'pre-wrap', wordBreak: 'break-all', background: 'rgba(0,0,0,.05)', padding: 8, borderRadius: 6 }}>SMTP log:{'\n'}{msg.log}</pre>}</div></div>}
       <div className="row g-3">
         <div className="col-xl-7">
           <div className="adm-card mb-3">

@@ -1,6 +1,7 @@
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) { super(message); this.status = status; }
+  data: Record<string, unknown>;
+  constructor(status: number, message: string, data: Record<string, unknown> = {}) { super(message); this.status = status; this.data = data; }
 }
 
 /** JSON fetch for the admin API (cookie auth, same origin). */
@@ -14,7 +15,7 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   });
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, (data as { message?: string }).message ?? `Request failed (${res.status})`);
+  if (!res.ok) throw new ApiError(res.status, (data as { message?: string }).message ?? `Request failed (${res.status})`, data as Record<string, unknown>);
   return data as T;
 }
 
