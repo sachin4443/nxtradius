@@ -1,11 +1,11 @@
 <#
-  NXT RADIUS website – build and deploy to IIS on this Windows server.
+  NXT RADIUS website - build and deploy to IIS on this Windows server.
   Creates (or updates) ONE separate IIS site + app pool bound only to the given host names,
   so other sites on the server are not touched.
 
   First deploy:        deploy-iis.bat
   Deploy + SSL:        deploy-iis.bat -Ssl -Email you@example.com
-  Update after git pull: deploy-iis.bat          (same command – keeps settings and certificate)
+  Update after git pull: deploy-iis.bat          (same command - keeps settings and certificate)
 #>
 param(
   [string]  $SiteName  = 'NXT-Radius-Web',
@@ -40,14 +40,14 @@ $hasAspNet10 = (dotnet --list-runtimes) -match 'Microsoft\.AspNetCore\.App 10\.'
 $hasAncm = Test-Path "$env:ProgramFiles\IIS\Asp.Net Core Module\V2\aspnetcorev2.dll"
 if (-not $hasAspNet10 -or -not $hasAncm) {
   Fail ("The ASP.NET Core 10 Hosting Bundle is missing.`n  Download 'Hosting Bundle' from https://dotnet.microsoft.com/download/dotnet/10.0 and install it.`n" +
-        "  Note: the installer restarts IIS once (a few seconds) – do it at a quiet time. Then run this script again.")
+        "  Note: the installer restarts IIS once (a few seconds) - do it at a quiet time. Then run this script again.")
 }
 Ok 'NET 10 SDK / Node.js / ASP.NET Core 10 Hosting Bundle'
 try {
   if ((Get-Command Get-WindowsFeature -ErrorAction SilentlyContinue) -and -not (Get-WindowsFeature Web-AppInit).Installed) {
     Install-WindowsFeature Web-AppInit | Out-Null; Ok 'Installed IIS Application Initialization (keeps the site warm)'
   }
-} catch { Warn 'Could not install IIS Application Initialization – the site still works, first request after a restart may be slower.' }
+} catch { Warn 'Could not install IIS Application Initialization - the site still works, first request after a restart may be slower.' }
 
 # ---------------------------------------------------------------- 2. host names must not belong to another site
 Step 'Checking that the host names are free'
@@ -61,13 +61,13 @@ foreach ($site in Get-Website) {
 }
 Ok ($Hosts -join ', ')
 
-# DNS – only hosts that point to this server can get an SSL certificate
+# DNS - only hosts that point to this server can get an SSL certificate
 $sslHosts = @()
 foreach ($h in $Hosts) {
   try {
     $ips = (Resolve-DnsName $h -Type A -ErrorAction Stop | Where-Object { $_.IPAddress }).IPAddress
-    if ($ServerIp -and -not ($ips -contains $ServerIp)) { Warn "$h resolves to $($ips -join ',') – not $ServerIp" } else { $sslHosts += $h; Ok "$h -> $($ips -join ',')" }
-  } catch { Warn "$h has no DNS A record yet – it gets an HTTP binding but no SSL. Add an A record (or CNAME to nxtradius.com) and run again with -Ssl." }
+    if ($ServerIp -and -not ($ips -contains $ServerIp)) { Warn "$h resolves to $($ips -join ',') - not $ServerIp" } else { $sslHosts += $h; Ok "$h -> $($ips -join ',')" }
+  } catch { Warn "$h has no DNS A record yet - it gets an HTTP binding but no SSL. Add an A record (or CNAME to nxtradius.com) and run again with -Ssl." }
 }
 
 # ---------------------------------------------------------------- 3. build
@@ -76,12 +76,12 @@ if (-not $SkipBuild) {
   Step 'Building website + server (dotnet publish, also runs npm install / npm run build)'
   if (Test-Path $out) { Remove-Item $out -Recurse -Force }
   & dotnet publish "$repo\server\NxtRadius.Web\NxtRadius.Web.csproj" -c Release -o $out
-  if ($LASTEXITCODE -ne 0) { Fail 'Build failed – see the messages above.' }
+  if ($LASTEXITCODE -ne 0) { Fail 'Build failed - see the messages above.' }
   if (-not (Test-Path "$out\wwwroot\index.html")) { Fail 'Build output has no wwwroot\index.html.' }
   Ok "Published to $out"
 } elseif (-not (Test-Path "$out\NxtRadius.Web.dll")) { Fail "-SkipBuild used but $out is empty." }
 
-# ---------------------------------------------------------------- 4. app pool (own pool – other sites unaffected)
+# ---------------------------------------------------------------- 4. app pool (own pool - other sites unaffected)
 Step "App pool '$PoolName'"
 if (-not (Test-Path "IIS:\AppPools\$PoolName")) { New-WebAppPool -Name $PoolName | Out-Null; Ok 'Created' }
 $pool = "IIS:\AppPools\$PoolName"
@@ -98,7 +98,7 @@ New-Item $SitePath -ItemType Directory -Force | Out-Null
 $offline = Join-Path $SitePath 'app_offline.htm'
 $siteExists = [bool](Get-Website | Where-Object Name -eq $SiteName)
 if ($siteExists) {
-  Set-Content $offline '<!doctype html><title>Updating</title><p style="font-family:sans-serif">NXT RADIUS is being updated – back in a moment.</p>'
+  Set-Content $offline '<!doctype html><title>Updating</title><p style="font-family:sans-serif">NXT RADIUS is being updated - back in a moment.</p>'
   Start-Sleep -Seconds 3
 }
 & robocopy $out $SitePath /MIR /XF appsettings.Production.json app_offline.htm /XD logs .well-known /NFL /NDL /NJH /NJS /NP | Out-Null
@@ -120,7 +120,7 @@ if (-not $NoPrompt -and -not $prod.Smtp.PSObject.Properties['Password']) {
     $prod.Smtp | Add-Member -NotePropertyName Username -NotePropertyValue 'ssharma7650@gmail.com' -Force
     $prod.Smtp | Add-Member -NotePropertyName Password -NotePropertyValue ($plain -replace '\s', '') -Force
     Ok 'Gmail App Password saved in appsettings.Production.json (server only)'
-  } else { Warn 'Skipped – enquiries are still saved in the admin panel; run again later to add email.' }
+  } else { Warn 'Skipped - enquiries are still saved in the admin panel; run again later to add email.' }
 }
 $prod | ConvertTo-Json -Depth 5 | Set-Content $prodFile -Encoding UTF8
 & icacls $prodFile /inheritance:r /grant:r "Administrators:F" "SYSTEM:F" "IIS AppPool\${PoolName}:R" /Q | Out-Null
@@ -150,14 +150,14 @@ for ($i = 0; $i -lt 20 -and -not $health; $i++) {
 }
 if (-not $health) { Fail "Site did not answer. Check Event Viewer > Application, or set stdoutLogEnabled=""true"" in $SitePath\web.config and look in $SitePath\logs." }
 Ok "Health: $health"
-if ($health -notmatch '"database":true') { Warn 'Database not available – check that PostgreSQL is running and the connection string in appsettings.json / appsettings.Production.json.' }
+if ($health -notmatch '"database":true') { Warn 'Database not available - check that PostgreSQL is running and the connection string in appsettings.json / appsettings.Production.json.' }
 
 # ---------------------------------------------------------------- 9. SSL (Let's Encrypt via win-acme)
 if ($Ssl) {
   Step 'SSL certificate (Let''s Encrypt via win-acme)'
   if (-not $Email) { Fail 'Pass -Email you@example.com (used by Let''s Encrypt for expiry notices).' }
-  if (-not (Test-Path $WacsPath)) { Fail "wacs.exe not found at $WacsPath – pass -WacsPath ""C:\path\to\wacs.exe""." }
-  if ($sslHosts.Count -eq 0) { Fail 'No host name resolves in DNS yet – SSL is not possible.' }
+  if (-not (Test-Path $WacsPath)) { Fail "wacs.exe not found at $WacsPath - pass -WacsPath ""C:\path\to\wacs.exe""." }
+  if ($sslHosts.Count -eq 0) { Fail 'No host name resolves in DNS yet - SSL is not possible.' }
   $siteId = (Get-Website $SiteName).id
   & $WacsPath --source iis --siteid $siteId --host ($sslHosts -join ',') --installation iis --emailaddress $Email --accepttos --closeonfinish
   if ($LASTEXITCODE -ne 0) { Fail 'win-acme could not issue the certificate (see above). HTTP site keeps working.' }
@@ -167,8 +167,8 @@ if ($Ssl) {
     $prod.Https.Redirect = $true
     $prod | ConvertTo-Json -Depth 5 | Set-Content $prodFile -Encoding UTF8
     Restart-WebAppPool $PoolName
-    Ok "https://$($sslHosts[0]) works – HTTP now redirects to HTTPS. win-acme renews the certificate automatically (scheduled task)."
-  } else { Warn 'Certificate installed but the HTTPS check from this server failed – HTTP redirect left off. Open https://nxtradius.com in a browser to check.' }
+    Ok "https://$($sslHosts[0]) works - HTTP now redirects to HTTPS. win-acme renews the certificate automatically (scheduled task)."
+  } else { Warn 'Certificate installed but the HTTPS check from this server failed - HTTP redirect left off. Open https://nxtradius.com in a browser to check.' }
 }
 
 Write-Host "`nDone." -ForegroundColor Green
