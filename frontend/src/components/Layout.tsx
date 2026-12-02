@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
+import { BackToTop, useTrackPageViews } from './Extras';
+import { ChatWidget } from './ChatWidget';
 import { useSiteSettings } from '../site/settings';
 import { Link } from 'react-router-dom';
 
@@ -50,6 +52,7 @@ export function Layout() {
   }, [pathname, hash]);
 
   useReveal(pathname);
+  useTrackPageViews();
 
   return (
     <>
@@ -60,6 +63,8 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <BackToTop />
+      <ChatWidget />
     </>
   );
 }

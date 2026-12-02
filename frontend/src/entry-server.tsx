@@ -5,6 +5,8 @@ import { SeoCollector, renderHeadTags, type SeoData } from './components/Seo';
 import { products } from './content/products';
 
 export { staticRoutes, products };
+export { services } from './content/services';
+export { solutions } from './content/site';
 
 /** Renders one route to HTML and returns the markup plus the <head> tags. */
 export async function render(url: string): Promise<{ html: string; head: string }> {

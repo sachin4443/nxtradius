@@ -10,6 +10,8 @@ export const productOptions = [
   ...products.map((p) => ({ value: p.slug, label: p.shortName })),
   { value: 'custom-software', label: 'Custom Software Development' },
   { value: 'business-automation', label: 'Business Automation' },
+  { value: 'erp-development', label: 'ERP Development' },
+  { value: 'franchise-partnership', label: 'Franchise / Partnership' },
   { value: 'not-sure', label: 'Not sure yet – advise me' },
 ];
 

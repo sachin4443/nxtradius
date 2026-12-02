@@ -24,7 +24,8 @@ export function ProductCard({ p, delay = 0 }: { p: Product; delay?: number }) {
             <Icon name={p.icon} size={24} />
           </span>
           <div>
-            <span className="chip blue">{categories[p.category].label}</span>
+            <span className="chip blue">{categories[p.category].label}</span>{' '}
+            {p.audience.map((a) => <span key={a} className="chip" style={{ marginLeft: 4 }}>{a}</span>)}
           </div>
         </div>
         <h3><Link to={`/products/${p.slug}`} className="text-reset">{p.name}</Link></h3>

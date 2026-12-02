@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Inbox, Palette, Building2, KeyRound, LogOut, ExternalLink, Menu, X, Loader2 } from 'lucide-react';
+import { LayoutDashboard, Inbox, Palette, Building2, KeyRound, LogOut, ExternalLink, Menu, X, Loader2, Mail, Briefcase, BarChart3 } from 'lucide-react';
 import { api, ApiError } from './api';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -8,6 +8,9 @@ import Enquiries from './pages/Enquiries';
 import Appearance from './pages/Appearance';
 import Company from './pages/Company';
 import Account from './pages/Account';
+import Integrations from './pages/Integrations';
+import CareersAdmin from './pages/Careers';
+import Analytics from './pages/Analytics';
 import './admin.scss';
 
 export default function AdminApp() {
@@ -44,7 +47,10 @@ function Shell({ user, onLogout }: { user: string; onLogout: () => void }) {
   const logout = async () => { await api('/logout', { method: 'POST' }).catch(() => {}); onLogout(); nav('/admin/login'); };
   const links: [string, string, ReactNode][] = [
     ['/admin', 'Dashboard', <LayoutDashboard size={18} key="d" />],
-    ['/admin/enquiries', 'Enquiries', <Inbox size={18} key="e" />],
+    ['/admin/enquiries', 'Enquiries & leads', <Inbox size={18} key="e" />],
+    ['/admin/visitors', 'Visitors', <BarChart3 size={18} key="v" />],
+    ['/admin/careers', 'Careers', <Briefcase size={18} key="j" />],
+    ['/admin/email', 'Email & AI', <Mail size={18} key="m" />],
     ['/admin/appearance', 'Theme & layout', <Palette size={18} key="a" />],
     ['/admin/company', 'Company & banner', <Building2 size={18} key="c" />],
     ['/admin/account', 'Account', <KeyRound size={18} key="k" />],
@@ -71,6 +77,9 @@ function Shell({ user, onLogout }: { user: string; onLogout: () => void }) {
             <Route index element={<Dashboard />} />
             <Route path="enquiries" element={<Enquiries />} />
             <Route path="appearance" element={<Appearance />} />
+            <Route path="visitors" element={<Analytics />} />
+            <Route path="careers" element={<CareersAdmin />} />
+            <Route path="email" element={<Integrations />} />
             <Route path="company" element={<Company />} />
             <Route path="account" element={<Account />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />

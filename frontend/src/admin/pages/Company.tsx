@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Save, Loader2 } from 'lucide-react';
+import { Save, Loader2, Plus, Trash2 } from 'lucide-react';
 import { api } from '../api';
 import type { SiteSettings } from '../../site/settings';
 
@@ -47,6 +47,22 @@ export default function Company() {
           {field('youTube', 'YouTube URL', undefined, 'url')}
           {field('x', 'X (Twitter) URL', undefined, 'url')}
         </div>
+      </div>
+      <div className="adm-card mb-3">
+        <h2>“In numbers” counters (home page)</h2>
+        <p className="text-muted-2" style={{ fontSize: '.85rem' }}>These numbers count up from 0 when visitors scroll to them. Up to 6 items.</p>
+        {s.stats.map((st, i) => (
+          <div key={i} className="stat-row">
+            <input type="number" className="form-control" aria-label="Value" value={st.value} min={0} onChange={(e) => { const x = [...s.stats]; x[i] = { ...st, value: Number(e.target.value) }; setS({ ...s, stats: x }); }} />
+            <input className="form-control" aria-label="Suffix" placeholder="+ / %" maxLength={4} value={st.suffix} onChange={(e) => { const x = [...s.stats]; x[i] = { ...st, suffix: e.target.value }; setS({ ...s, stats: x }); }} />
+            <input className="form-control" aria-label="Label" maxLength={40} value={st.label} onChange={(e) => { const x = [...s.stats]; x[i] = { ...st, label: e.target.value }; setS({ ...s, stats: x }); }} />
+            <select className="form-select" aria-label="Icon" value={st.icon} onChange={(e) => { const x = [...s.stats]; x[i] = { ...st, icon: e.target.value }; setS({ ...s, stats: x }); }}>
+              {['Boxes', 'Sparkles', 'Building2', 'Router', 'Users', 'Award', 'Rocket', 'Server', 'Wifi', 'Smile', 'Globe2', 'ShieldCheck', 'Clock', 'Handshake'].map((ic) => <option key={ic}>{ic}</option>)}
+            </select>
+            <button type="button" className="btn btn-light-outline btn-sm text-danger" aria-label="Remove" onClick={() => setS({ ...s, stats: s.stats.filter((_, k) => k !== i) })}><Trash2 size={14} /></button>
+          </div>
+        ))}
+        {s.stats.length < 6 && <button type="button" className="btn btn-light-outline btn-sm" onClick={() => setS({ ...s, stats: [...s.stats, { value: 100, suffix: '+', label: 'happy customers', icon: 'Smile' }] })}><Plus size={14} /> Add counter</button>}
       </div>
       <div className="adm-card">
         <h2>Announcement banner</h2>

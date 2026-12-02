@@ -34,6 +34,8 @@ public static class DatabaseInitializer
                 if (!await db.SiteSettings.AnyAsync())
                     db.SiteSettings.Add(new SiteSettingsRow { Id = 1, Data = System.Text.Json.JsonSerializer.Serialize(new SiteSettings(), SiteSettings.Json), UpdatedAt = DateTimeOffset.UtcNow });
                 await db.SaveChangesAsync();
+                // keep one year of visitor statistics
+                await db.PageViews.Where(p => p.CreatedAt < DateTimeOffset.UtcNow.AddDays(-365)).ExecuteDeleteAsync();
                 status.Available = true; status.Error = null;
                 log.LogInformation("Database ready");
                 return;

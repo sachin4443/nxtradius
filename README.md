@@ -37,9 +37,12 @@ The profile **"NxtRadius.Web (built site only)"** serves the production build fr
 | Password | `Admin@nxtradius` – **change it after the first login** (Admin → Account) |
 
 - **Dashboard** – totals, new, today, last 7 days, chart, by type/product, latest enquiries.
-- **Enquiries** – every form submission is stored in PostgreSQL: search, filter by status (New/Contacted/Qualified/Closed/Spam), notes, reply by email, delete, CSV export.
+- **Enquiries & leads** – every form submission, franchise/partner request and chatbot lead is stored in PostgreSQL: search, filter by status and type, notes, reply by email, delete, CSV export.
+- **Visitors** – page views and unique visitors per day (IST), top pages, referrers and recent visitors with IP address.
+- **Careers** – post / edit / close job vacancies; publishing a job (or "Notify subscribers") emails everyone subscribed on the Careers page; view applications and download resumes (stored in `App_Data/resumes`, never public); subscriber list.
+- **Email & AI** – Gmail SMTP settings (host, port, username, **App Password**, recipient) with a **Send test email** button, and the website chatbot: on/off, optional Claude API key and model. Without an API key the chatbot still answers from the product catalogue using built-in rules.
 - **Theme & layout** – colour presets or custom colours, fonts, corner radius, and layouts: home hero (auto slider / centered / dark photo), header (light / glass / dark), page width (full / wide / boxed), footer (dark / gradient / light), cards, buttons, background photos and animations on/off. Live preview for desktop and mobile; **Save** publishes instantly.
-- **Company & banner** – company name, tagline, optional public phone / business email / address (nothing is shown when empty), social links, announcement banner.
+- **Company & banner** – "NXT RADIUS in numbers" counters (count up from 0 when scrolled into view), company name, tagline, optional public phone / business email / address (nothing is shown when empty), social links, announcement banner.
 - **Account** – change password.
 
 The seed credentials come from `Admin:Username` / `Admin:Password` and are used only when the database has no admin yet.
@@ -47,7 +50,7 @@ The seed credentials come from `Admin:Username` / `Admin:Password` and are used 
 ## Pages
 
 `/` home (hero layout chosen in admin) · `/products` (search, category filter, comparison) · `/products/<slug>` × 9 · `/services` ·
-`/solutions` · `/about` · `/contact` · `/privacy` · 404 page · `/admin` (admin panel, not indexed).
+`/solutions` · `/about` · `/partners` (franchise / reseller form) · `/careers` (jobs, apply, job alerts) · `/contact` · `/privacy` · 404 page · `/admin` (admin panel, not indexed).
 
 Products (all under the NXT brand): `nxt-radius`, `nxt-hotspot`, `nxt-isp-crm`, `nxt-payroll`, `nxt-hr`, `nxt-inventory`, `nxt-tasks`, `nxt-commerce`, `nxt-lifevault`.
 
@@ -64,7 +67,9 @@ Rebuild after editing (`npm run build`).
 
 ## Gmail App Password – where to put it
 
-**It is not set anywhere yet – you add it yourself.** It is never stored in the code or in git. Without it the site works, but the forms answer "enquiry service temporarily unavailable" and `/api/health` shows `"smtpConfigured": false`.
+**It is not set anywhere yet – you add it yourself.** It is never stored in the code or in git. Without it every enquiry is still saved in the admin panel, but no email is sent and `/api/health` shows `"smtpConfigured": false`.
+
+**Easiest:** Admin → **Email & AI** → enter the Gmail address and the App Password → Save → **Send test email**. Settings saved there are stored (encrypted) in PostgreSQL and override the options below. The server must be allowed to make outbound connections to `smtp.gmail.com` on port **587**.
 
 1. Create it: Google Account → **Security** → turn on **2-Step Verification** → **App passwords** → create one (name it e.g. "NXT website"). Copy the 16-character code (spaces can be removed). Your normal Gmail password will not work.
 2. Put it in **one** of these places:

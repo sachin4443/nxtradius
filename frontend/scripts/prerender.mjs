@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const SITE = (process.env.SITE_URL || 'https://nxtradius.com').replace(/\/+$/, '');
 
-const { render, staticRoutes } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
+const { render, staticRoutes, products, services, solutions } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 
 const write = (route, html) => {
@@ -45,5 +45,12 @@ fs.writeFileSync(
   path.join(dist, 'site.webmanifest'),
   JSON.stringify({ name: 'NXT RADIUS', short_name: 'NXT RADIUS', start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#1f5eff', icons: [{ src: '/favicon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/brand/mark-512.png', sizes: '512x512', type: 'image/png' }] }, null, 2),
 );
+// Knowledge for the website chatbot (read by the server)
+fs.writeFileSync(path.join(dist, 'chat-knowledge.json'), JSON.stringify({
+  company: { name: 'NXT RADIUS', tagline: 'Network eXcellence & Technology', country: 'India', contact: '/contact', careers: '/careers (job list + email job alerts)', partners: '/partners (franchise, reseller/LCO, referral and technology partners)', services: '/services' },
+  products: products.map((p) => ({ slug: p.slug, name: p.name, shortName: p.shortName, tagline: p.tagline, category: p.category, audience: p.audience, summary: p.summary, highlights: p.highlights, features: p.features.map((f) => ({ title: f.title, text: f.text })), modules: p.modules, industries: p.industries, suitableFor: p.suitableFor, deployment: p.deployment, faqs: p.faqs, url: `/products/${p.slug}` })),
+  services: services.map((s) => ({ slug: s.slug, title: s.title, short: s.short, points: s.points })),
+  solutions: solutions.map((s) => ({ title: s.title, text: s.text, products: s.products })),
+}));
 fs.rmSync(path.join(root, 'dist-ssr'), { recursive: true, force: true });
 console.log(`Prerendered ${staticRoutes.length} routes + 404, sitemap.xml, robots.txt, site.webmanifest`);

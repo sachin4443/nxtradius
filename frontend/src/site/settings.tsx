@@ -5,6 +5,7 @@ export interface SiteSettings {
   layout: { container: 'fluid' | 'wide' | 'boxed'; header: 'light' | 'glass' | 'dark'; hero: 'slider' | 'centered' | 'dark'; footer: 'dark' | 'gradient' | 'light'; cards: 'elevated' | 'bordered' | 'flat'; buttons: 'rounded' | 'pill' | 'square'; sectionImages: boolean; animations: boolean };
   company: { name: string; tagline: string; publicEmail: string; publicPhone: string; address: string; linkedIn: string; facebook: string; instagram: string; youTube: string; x: string };
   announcement: { enabled: boolean; text: string; link: string };
+  stats: { value: number; suffix: string; label: string; icon: string }[];
 }
 
 export const defaultSettings: SiteSettings = {
@@ -12,6 +13,12 @@ export const defaultSettings: SiteSettings = {
   layout: { container: 'fluid', header: 'light', hero: 'slider', footer: 'dark', cards: 'elevated', buttons: 'rounded', sectionImages: true, animations: true },
   company: { name: 'NXT RADIUS', tagline: 'Network eXcellence & Technology', publicEmail: '', publicPhone: '', address: '', linkedIn: '', facebook: '', instagram: '', youTube: '', x: '' },
   announcement: { enabled: false, text: '', link: '' },
+  stats: [
+    { value: 9, suffix: '', label: 'ready-to-deploy products', icon: 'Boxes' },
+    { value: 10, suffix: '', label: 'development services', icon: 'Sparkles' },
+    { value: 8, suffix: '', label: 'industries served', icon: 'Building2' },
+    { value: 2, suffix: '', label: 'NAS vendors automated', icon: 'Router' },
+  ],
 };
 
 export const fonts = ['Sora', 'Manrope', 'Inter', 'Poppins', 'Plus Jakarta Sans', 'Outfit', 'DM Sans', 'Montserrat', 'Nunito Sans', 'Lato', 'Urbanist', 'Lexend'];
@@ -70,7 +77,21 @@ export const useSiteSettings = () => useContext(Ctx);
 export function SiteSettingsProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<SiteSettings>(defaultSettings);
   useEffect(() => {
+    const preview = window.parent !== window && window.location.search.includes('preview=1');
     const injected = readInjected();
+    if (preview) {
+      // admin live preview: the admin page pushes unsaved settings via postMessage
+      const onMsg = (e: MessageEvent) => {
+        if (e.origin !== window.location.origin || e.data?.type !== 'nxt-preview') return;
+        const next = e.data.settings as SiteSettings;
+        applySettings(next);
+        setS(next);
+      };
+      window.addEventListener('message', onMsg);
+      window.parent.postMessage({ type: 'nxt-preview-ready' }, window.location.origin);
+      if (injected) setS(injected);
+      return () => window.removeEventListener('message', onMsg);
+    }
     if (injected) { setS(injected); return; }
     // Vite dev server: nothing injected – fetch and apply.
     fetch('/api/site-settings')

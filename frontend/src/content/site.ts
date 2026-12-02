@@ -19,11 +19,14 @@ export const enquiryTypes = [
   'Customization',
   'Technical Support',
   'General Enquiry',
+  'Franchise / Partnership',
 ] as const;
 
 export const solutions = [
   {
     slug: 'internet-service-providers',
+    photo2: 'server-rack',
+    outcomes: ['Automatic expiry and live speed changes', 'Partners recharge from prepaid wallets', 'One dashboard for online users and collections'],
     photo: 'network-cables',
     title: 'Internet Service Providers',
     icon: 'RadioTower',
@@ -33,6 +36,8 @@ export const solutions = [
   },
   {
     slug: 'telecom-networking',
+    photo2: 'network-cables',
+    outcomes: ['MikroTik and Cisco managed from one panel', 'Faster link delivery with tracked stages', 'Logs ready when an audit asks'],
     photo: 'server-rack',
     title: 'Telecom & Networking',
     icon: 'Network',
@@ -42,6 +47,8 @@ export const solutions = [
   },
   {
     slug: 'hospitality-public-wifi',
+    photo2: 'phone-laptop',
+    outcomes: ['Branded login for every venue', 'Fair usage with data quotas', 'Less front-desk work with vouchers'],
     photo: 'resort',
     title: 'Hotels, Campuses & Public WiFi',
     icon: 'Wifi',
@@ -51,6 +58,8 @@ export const solutions = [
   },
   {
     slug: 'retail-distribution',
+    photo2: 'warehouse',
+    outcomes: ['Stock that matches every godown', 'Fewer expired and dead items', 'Accounts in sync with Tally'],
     photo: 'pos',
     title: 'Retail & Distribution',
     icon: 'Boxes',
@@ -60,6 +69,8 @@ export const solutions = [
   },
   {
     slug: 'small-medium-businesses',
+    photo2: 'team-table',
+    outcomes: ['Payroll and stock without Excel', 'Clear view of team work', 'Software that grows with you'],
     photo: 'office-window',
     title: 'Small & Medium Businesses',
     icon: 'Briefcase',
@@ -69,6 +80,8 @@ export const solutions = [
   },
   {
     slug: 'corporate-organizations',
+    photo2: 'presentation',
+    outcomes: ['Role-based access across branches', 'Audit trail for every change', 'Department performance at a glance'],
     photo: 'meeting-room',
     title: 'Corporate Organizations',
     icon: 'Building2',
@@ -78,6 +91,8 @@ export const solutions = [
   },
   {
     slug: 'hr-administration',
+    photo2: 'team-meeting',
+    outcomes: ['Complete employee records', 'Payroll with PF / ESIC / PT / TDS', 'Self-service for payslips and leave'],
     photo: 'hr-tablet',
     title: 'HR & Administration',
     icon: 'IdCard',
@@ -87,6 +102,8 @@ export const solutions = [
   },
   {
     slug: 'ecommerce-businesses',
+    photo2: 'shop-tablet',
+    outcomes: ['Verified vendors only', 'Online payments and invoices', 'Stock aware of every channel'],
     photo: 'card-payment',
     title: 'E-commerce Businesses',
     icon: 'Store',
@@ -102,5 +119,7 @@ export const nav = [
   { to: '/services', label: 'Services' },
   { to: '/solutions', label: 'Solutions' },
   { to: '/about', label: 'About' },
+  { to: '/partners', label: 'Partners' },
+  { to: '/careers', label: 'Careers' },
   { to: '/contact', label: 'Contact' },
 ];

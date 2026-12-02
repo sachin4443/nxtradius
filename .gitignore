@@ -21,3 +21,4 @@ publish/
 .DS_Store
 Thumbs.db
 server/NxtRadius.Web/.well-known/
+server/NxtRadius.Web/App_Data/

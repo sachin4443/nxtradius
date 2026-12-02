@@ -77,7 +77,14 @@ export function Navbar() {
               </li>
               <li><NavLink to="/services">Services</NavLink></li>
               <li><NavLink to="/solutions">Solutions</NavLink></li>
-              <li><NavLink to="/about">About</NavLink></li>
+              <li className="nav-drop">
+                <button type="button" aria-haspopup="true">Company <ChevronDown size={16} /></button>
+                <div className="drop">
+                  <Link to="/about"><strong>About us</strong><span>Mission, vision & expertise</span></Link>
+                  <Link to="/partners"><strong>Partners & franchise</strong><span>Sell NXT products with us</span></Link>
+                  <Link to="/careers"><strong>Careers</strong><span>Open jobs & job alerts</span></Link>
+                </div>
+              </li>
               <li><NavLink to="/contact">Contact</NavLink></li>
             </ul>
           </nav>
@@ -107,6 +114,8 @@ export function Navbar() {
           <Link to="/services">Services <ChevronRight size={18} /></Link>
           <Link to="/solutions">Solutions <ChevronRight size={18} /></Link>
           <Link to="/about">About us <ChevronRight size={18} /></Link>
+          <Link to="/partners">Partners & franchise <ChevronRight size={18} /></Link>
+          <Link to="/careers">Careers <ChevronRight size={18} /></Link>
           <Link to="/contact">Contact <ChevronRight size={18} /></Link>
         </nav>
         <Link to="/contact?type=Request%20a%20Demo" className="btn btn-primary w-100 mt-4" style={{ justifyContent: 'center', borderBottom: 0, color: '#fff' }}>

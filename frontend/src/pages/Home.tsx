@@ -9,7 +9,9 @@ import { HeroCentered, HeroDark } from '../components/HeroVariants';
 import { Seo, organizationLd } from '../components/Seo';
 import { SectionHead, CheckList, CtaBand, BrowserFrame, PhotoSection, ServiceCard, ProcessSteps, photo } from '../components/ui';
 import { ProductCard } from '../components/ProductCard';
-import { SessionsMock, PlansMock, ResellerMock, TrafficMock } from '../components/Mockups';
+import { SessionsMock, PlansMock, ResellerMock, TrafficMock, LogsMock, PortalMock } from '../components/Mockups';
+import { CountUp } from '../components/Extras';
+import { useSiteSettings } from '../site/settings';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { Icon } from '../components/Icon';
 import { products, productImage } from '../content/products';
@@ -21,6 +23,8 @@ const radiusCards = [
   { icon: Gauge, color: '#ea580c', title: 'Plans & speed control', text: 'Home and business packages with speed, validity and price. Changes reach the router through CoA.', points: ['Upload / download speed per plan', 'Cisco QoS policy per package speed', 'Package history per subscriber'], mock: <PlansMock /> },
   { icon: Users, color: '#16a34a', title: 'Resellers, LCOs & wallets', text: 'Give every partner a login and prepaid wallet. They recharge their customers; you keep control.', points: ['Multi-level sites and child sites', 'Top-up, debit and transfer', 'Partners see only their subscribers'], mock: <ResellerMock /> },
   { icon: Activity, color: '#0891b2', title: 'Live monitoring', text: 'See who is online per NAS, live interface traffic, real-time subscriber speed and login rejects.', points: ['Live users by NAS', 'SNMP interface graphs', 'Expiring today / tomorrow / 7 days'], mock: <TrafficMock /> },
+  { icon: FileText, color: '#7c3aed', title: 'Syslog & logs management', text: 'A built-in syslog listener collects router logs (NAT and more) per company, next to RADIUS authentication, accounting and audit logs.', points: ['Syslog listener on UDP 514, folder per company', 'RADIUS auth log with accept/reject reasons', 'Audit log of every admin change'], mock: <LogsMock /> },
+  { icon: Wallet, color: '#db2777', title: 'Customer portal & payments', text: 'Subscribers log in with their PPPoE details to see plan, expiry and usage, and recharge online – the expiry extends instantly.', points: ['30-day usage and live session', 'Razorpay: UPI, cards, net banking', 'Wallet credit/debit per site'], mock: <PortalMock /> },
 ];
 
 const why = [
@@ -49,6 +53,7 @@ export default function Home() {
   const [tab, setTab] = useState(showcase[0]);
   const active = products.find((p) => p.slug === tab)!;
   const others = products.filter((p) => !p.flagship);
+  const { stats } = useSiteSettings();
 
   return (
     <>
@@ -91,12 +96,12 @@ export default function Home() {
             </div>
             <div className="col-lg-8">
               <div className="row g-3">
-                {[['9', 'ready-to-deploy products', 'Boxes'], ['10', 'development services', 'Sparkles'], ['8', 'industries served', 'Building2'], ['2', 'NAS vendors automated', 'Router']].map(([v, l, ic], i) => (
-                  <div key={l} className="col-6 col-md-3 reveal" style={{ ['--d' as string]: `${i * 0.08}s` }}>
+                {stats.map((st, i) => (
+                  <div key={st.label + i} className={`col-6 ${stats.length > 4 ? 'col-md-4' : 'col-md-3'} reveal`} style={{ ['--d' as string]: `${i * 0.08}s` }}>
                     <div className="glass-card text-center" style={{ padding: 20 }}>
-                      <Icon name={ic} size={24} style={{ color: '#7fb1ff' }} />
-                      <strong className="d-block mt-2" style={{ fontFamily: 'var(--font-head)', fontSize: 'clamp(1.8rem,3vw,2.4rem)', color: '#fff', lineHeight: 1.1 }}>{v}</strong>
-                      <span style={{ fontSize: '.84rem', color: '#c4d0ee', fontWeight: 600 }}>{l}</span>
+                      <Icon name={st.icon} size={24} style={{ color: '#7fb1ff' }} />
+                      <strong className="d-block mt-2" style={{ fontFamily: 'var(--font-head)', fontSize: 'clamp(1.8rem,3vw,2.4rem)', color: '#fff', lineHeight: 1.1 }}><CountUp to={st.value} suffix={st.suffix} /></strong>
+                      <span style={{ fontSize: '.84rem', color: '#c4d0ee', fontWeight: 600 }}>{st.label}</span>
                     </div>
                   </div>
                 ))}
@@ -116,7 +121,7 @@ export default function Home() {
           />
           <div className="row g-4">
             {radiusCards.map((c, i) => (
-              <div key={c.title} className="col-md-6 col-xl-3 reveal" style={{ ['--d' as string]: `${i * 0.07}s` }}>
+              <div key={c.title} className="col-md-6 col-xl-4 reveal" style={{ ['--d' as string]: `${(i % 3) * 0.07}s` }}>
                 <div className="card-x hover d-flex flex-column" style={{ padding: 22 }}>
                   <div className="d-flex align-items-center gap-3 mb-3">
                     <span className="icon-3d sm" style={{ ['--c' as string]: c.color }}><c.icon size={20} /></span>
@@ -174,6 +179,28 @@ export default function Home() {
           </div>
           <div className="text-center mt-5">
             <Link to="/products" className="btn btn-light-outline btn-lg">Compare all products <ArrowRight size={18} /></Link>
+          </div>
+        </div>
+      </section>
+
+      {/* B2B & B2C */}
+      <section className="section-sm" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <div className="row g-4">
+            {([
+              ['B2B', 'office-floor', 'Software for businesses', 'ISPs, hotels, retailers, distributors, HR teams and corporates run their operations on NXT.', products.filter((p) => p.audience.includes('B2B'))],
+              ['B2C', 'phone-laptop', 'Apps for people', 'Consumer apps and customer-facing portals – for shoppers, subscribers and families.', products.filter((p) => p.audience.includes('B2C'))],
+            ] as const).map(([tag, ph, t, d, list], i) => (
+              <div key={tag} className="col-lg-6 reveal" style={{ ['--d' as string]: `${i * 0.1}s` }}>
+                <div className="aud-card">
+                  <img src={photo(ph, true)} alt="" loading="lazy" />
+                  <span className="tagx">{tag}</span>
+                  <h3 className="h4 mt-2">{t}</h3>
+                  <p style={{ color: '#c9d5f3' }}>{d}</p>
+                  <div className="d-flex flex-wrap gap-2">{list.map((p) => <Link key={p.slug} to={`/products/${p.slug}`} className="chip" style={{ padding: '7px 12px' }}>{p.shortName}</Link>)}</div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

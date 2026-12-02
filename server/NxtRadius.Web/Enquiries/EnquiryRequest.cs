@@ -26,7 +26,7 @@ public sealed record Enquiry(string Name, string Company, string Email, string M
 public static partial class EnquiryValidator
 {
     public static readonly string[] EnquiryTypes =
-        ["Request a Demo", "Pricing Enquiry", "Purchase Enquiry", "Customization", "Technical Support", "General Enquiry"];
+        ["Request a Demo", "Pricing Enquiry", "Purchase Enquiry", "Customization", "Technical Support", "General Enquiry", "Franchise / Partnership"];
 
     [GeneratedRegex(@"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")] private static partial Regex EmailRx();
     [GeneratedRegex(@"^\+?\d{7,15}$")] private static partial Regex MobileRx();

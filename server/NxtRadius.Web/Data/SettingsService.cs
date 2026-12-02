@@ -48,7 +48,7 @@ public sealed class SettingsService(IServiceScopeFactory scopes, DatabaseStatus 
     }
 
     /// <summary>Public part of the settings (everything here is safe to show to visitors).</summary>
-    public static object Public(SiteSettings s) => new { s.Theme, s.Layout, s.Company, s.Announcement };
+    public static object Public(SiteSettings s) => new { s.Theme, s.Layout, s.Company, s.Announcement, s.Stats };
 
     private static string Mix(string hex, double whiteShare)
     {

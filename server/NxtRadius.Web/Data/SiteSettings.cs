@@ -11,6 +11,17 @@ public sealed partial class SiteSettings
     public LayoutSettings Layout { get; set; } = new();
     public CompanySettings Company { get; set; } = new();
     public AnnouncementSettings Announcement { get; set; } = new();
+    /// <summary>Counters in the "NXT RADIUS in numbers" section (count up when visible).</summary>
+    public List<StatItem> Stats { get; set; } = DefaultStats();
+
+    public static List<StatItem> DefaultStats() =>
+    [
+        new() { Value = 9, Suffix = "", Label = "ready-to-deploy products", Icon = "Boxes" },
+        new() { Value = 10, Suffix = "", Label = "development services", Icon = "Sparkles" },
+        new() { Value = 8, Suffix = "", Label = "industries served", Icon = "Building2" },
+        new() { Value = 2, Suffix = "", Label = "NAS vendors automated", Icon = "Router" },
+    ];
+    public static readonly string[] StatIcons = ["Boxes", "Sparkles", "Building2", "Router", "Users", "Award", "Rocket", "Server", "Wifi", "Smile", "Globe2", "ShieldCheck", "Clock", "Handshake"];
 
     public static readonly string[] Fonts = ["Sora", "Manrope", "Inter", "Poppins", "Plus Jakarta Sans", "Outfit", "DM Sans", "Montserrat", "Nunito Sans", "Lato", "Urbanist", "Lexend"];
     public static readonly string[] Presets = ["nxt-blue", "royal-purple", "ocean-teal", "sunset", "midnight", "emerald", "custom"];
@@ -76,6 +87,13 @@ public sealed partial class SiteSettings
                 Address = Text(c.Address, 200),
                 LinkedIn = Url(c.LinkedIn), Facebook = Url(c.Facebook), Instagram = Url(c.Instagram), YouTube = Url(c.YouTube), X = Url(c.X),
             },
+            Stats = (Stats ?? DefaultStats()).Take(6).Select(x => new StatItem
+            {
+                Value = Math.Clamp(x.Value, 0, 10_000_000),
+                Suffix = Text(x.Suffix, 4),
+                Label = Text(x.Label, 40),
+                Icon = Pick(x.Icon, StatIcons, "Sparkles"),
+            }).Where(x => x.Label.Length > 0).ToList(),
             Announcement = new AnnouncementSettings { Enabled = a.Enabled, Text = Text(a.Text, 160), Link = a.Link is { } k && (k.StartsWith('/') && !k.StartsWith("//") || UrlRx().IsMatch(k)) ? k.Trim() : "" },
         };
     }
@@ -127,4 +145,12 @@ public sealed class AnnouncementSettings
     public bool Enabled { get; set; }
     public string Text { get; set; } = "";
     public string Link { get; set; } = "";
+}
+
+public sealed class StatItem
+{
+    public int Value { get; set; }
+    public string Suffix { get; set; } = "";
+    public string Label { get; set; } = "";
+    public string Icon { get; set; } = "Sparkles";
 }

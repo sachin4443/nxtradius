@@ -52,6 +52,30 @@ const V = {
     ['calendar', 'Calendar & reminders', 'Never miss a bill, renewal or meeting.'],
     ['chat', 'Friends & private chat', 'Real-time private chat with your contacts.'],
   ]},
+  'nxt-payroll': { product: 'NXT Payroll', short: 'NXT Payroll', tagline: 'Attendance to payslip – Indian payroll with PF, ESIC, PT and TDS (illustrative screens)', scenes: [
+    ['dashboard', 'Payroll dashboard', 'Headcount, monthly cost and today’s attendance at a glance.'],
+    ['payroll-run', 'One-click payroll run', 'Salaries with PF, ESIC, Professional Tax and TDS calculated together.'],
+    ['payslip', 'Payslips', 'Clear earnings and deductions – available in the employee portal.'],
+    ['attendance', 'Attendance & roster', 'Daily register with shifts, locations and leave.'],
+  ]},
+  'nxt-hr': { product: 'NXT HR', short: 'NXT HR', tagline: 'A complete employee master with role-based access and audit (illustrative screens)', scenes: [
+    ['dashboard', 'HR dashboard', 'Headcount, new joiners and recent changes.'],
+    ['employee-master', '9-tab employee master', 'Job, address, family, education, bank, PF/ESI and documents.'],
+    ['employee-list', 'Employee list', 'Search and manage every employee record.'],
+    ['audit-log', 'Audit log', 'Every create, update and delete is recorded.'],
+  ]},
+  'nxt-isp-crm': { product: 'NXT ISP CRM', short: 'NXT ISP CRM', tagline: 'From first enquiry to live link and invoice (illustrative screens)', scenes: [
+    ['pipeline', 'Opportunity pipeline', 'Lead, feasibility, approval, PO and delivery in one view.'],
+    ['feasibility', 'Feasibility', 'Network team records media, distance and result.'],
+    ['delivery', 'Delivery testing', 'Engineer schedules, testing and RA acceptance.'],
+    ['change-requests', 'Change requests', 'Upgrades, shifting, extra IPs and cancellations tracked.'],
+  ]},
+  'nxt-commerce': { product: 'NXT Commerce', short: 'NXT Commerce', tagline: 'Multi-vendor marketplace, events and member portal (illustrative screens)', scenes: [
+    ['dashboard', 'Marketplace dashboard', 'Orders, GMV, vendors and ticket sales.'],
+    ['storefront', 'Storefront', 'Products from KYC-verified vendors.'],
+    ['orders', 'Orders & payments', 'Razorpay or COD, invoices and returns.'],
+    ['events', 'Clubs & events', 'Ticket tiers, memberships and QR passes.'],
+  ]},
 };
 (async () => {
   const slugs = process.argv.slice(3).length ? process.argv.slice(3) : Object.keys(V);

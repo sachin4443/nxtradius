@@ -6,6 +6,8 @@ import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import Solutions from './pages/Solutions';
 import Services from './pages/Services';
+import Careers from './pages/Careers';
+import Partners from './pages/Partners';
 import { SiteSettingsProvider } from './site/settings';
 import About from './pages/About';
 import Contact from './pages/Contact';
@@ -17,7 +19,7 @@ import { products } from './content/products';
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 /** Every URL that is prerendered to static HTML (also used for sitemap.xml). */
-export const staticRoutes = ['/', '/products', ...products.map((p) => `/products/${p.slug}`), '/services', '/solutions', '/about', '/contact', '/privacy'];
+export const staticRoutes = ['/', '/products', ...products.map((p) => `/products/${p.slug}`), '/services', '/solutions', '/partners', '/careers', '/about', '/contact', '/privacy'];
 
 export default function App() {
   return (
@@ -29,6 +31,8 @@ export default function App() {
         <Route path="products/:slug" element={<ProductDetail />} />
         <Route path="services" element={<Services />} />
         <Route path="solutions" element={<Solutions />} />
+        <Route path="partners" element={<Partners />} />
+        <Route path="careers" element={<Careers />} />
         <Route path="about" element={<About />} />
         <Route path="contact" element={<Contact />} />
         <Route path="privacy" element={<Privacy />} />

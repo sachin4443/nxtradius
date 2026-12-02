@@ -1,6 +1,5 @@
 using MailKit.Net.Smtp;
 using MailKit.Security;
-using Microsoft.Extensions.Options;
 using MimeKit;
 
 namespace NxtRadius.Web.Enquiries;
@@ -10,14 +9,12 @@ public sealed record OutgoingMail(string ToAddress, string? ToName, string Subje
 public interface IMailSender
 {
     /// <summary>Sends the messages over one SMTP connection. Returns one result per message (true = sent).</summary>
-    Task<bool[]> SendAsync(IReadOnlyList<OutgoingMail> messages, CancellationToken ct);
+    Task<bool[]> SendAsync(SmtpOptions smtp, IReadOnlyList<OutgoingMail> messages, CancellationToken ct);
 }
 
-public sealed class SmtpMailSender(IOptions<SmtpOptions> options, ILogger<SmtpMailSender> log) : IMailSender
+public sealed class SmtpMailSender(ILogger<SmtpMailSender> log) : IMailSender
 {
-    private readonly SmtpOptions _o = options.Value;
-
-    public async Task<bool[]> SendAsync(IReadOnlyList<OutgoingMail> messages, CancellationToken ct)
+    public async Task<bool[]> SendAsync(SmtpOptions _o, IReadOnlyList<OutgoingMail> messages, CancellationToken ct)
     {
         var results = new bool[messages.Count];
         using var client = new SmtpClient { Timeout = _o.TimeoutSeconds * 1000 };

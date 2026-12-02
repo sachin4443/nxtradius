@@ -82,10 +82,10 @@ public static class AdminEndpoints
             });
         });
 
-        a.MapGet("/enquiries", async (AppDbContext db, string? status, string? q, int page = 1, int pageSize = 20) =>
+        a.MapGet("/enquiries", async (AppDbContext db, string? status, string? q, string? type, int page = 1, int pageSize = 20) =>
         {
             pageSize = Math.Clamp(pageSize, 5, 100); page = Math.Max(1, page);
-            var query = Filter(db, status, q);
+            var query = Filter(db, status, q, type);
             var total = await query.CountAsync();
             var items = await query.OrderByDescending(e => e.CreatedAt).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
             return Results.Ok(new { items, total, page, pageSize });
@@ -115,9 +115,9 @@ public static class AdminEndpoints
             return Results.NoContent();
         });
 
-        a.MapGet("/enquiries/export.csv", async (AppDbContext db, string? status, string? q) =>
+        a.MapGet("/enquiries/export.csv", async (AppDbContext db, string? status, string? q, string? type) =>
         {
-            var rows = await Filter(db, status, q).OrderByDescending(e => e.CreatedAt).ToListAsync();
+            var rows = await Filter(db, status, q, type).OrderByDescending(e => e.CreatedAt).ToListAsync();
             static string C(string? v) { v ??= ""; if (v.Length > 0 && "=+-@\t\r".Contains(v[0])) v = "'" + v; return "\"" + v.Replace("\"", "\"\"") + "\""; }
             var sb = new StringBuilder("Id,Date (UTC),Status,Type,Product,Name,Company,Email,Mobile,Message,Note,Page\r\n");
             foreach (var e in rows)
@@ -130,9 +130,10 @@ public static class AdminEndpoints
         a.MapPost("/settings/reset", async (SettingsService s) => Results.Ok(await s.SaveAsync(new SiteSettings())));
     }
 
-    private static IQueryable<EnquiryRecord> Filter(AppDbContext db, string? status, string? q)
+    private static IQueryable<EnquiryRecord> Filter(AppDbContext db, string? status, string? q, string? type = null)
     {
         var query = db.Enquiries.AsQueryable();
+        if (!string.IsNullOrWhiteSpace(type) && type != "All") query = query.Where(e => e.EnquiryType == type);
         if (!string.IsNullOrWhiteSpace(status) && status != "All") query = query.Where(e => e.Status == status);
         if (!string.IsNullOrWhiteSpace(q))
         {

@@ -167,3 +167,44 @@ export function PreviewMock({ kind, compact }: { kind: 'payroll' | 'hr' | 'crm' 
     </Shell>
   );
 }
+
+/** Animated log terminal: syslog / RADIUS auth / NAT / audit lines scrolling in. */
+export function LogsMock() {
+  const lines = [
+    ['SYSLOG', '#22d3ee', 'CCR-Core  nat: srcnat 100.64.12.9:51022 -> 103.21.58.9:51022'],
+    ['AUTH', '#4ade80', 'Access-Accept  rahul.ver  NAS=CCR-Core  plan=Home 100'],
+    ['AUTH', '#f87171', 'Access-Reject  amit.kum  reason=expired'],
+    ['ACCT', '#a78bfa', 'Interim-Update  priya.nai  in=2.4 GB out=310 MB'],
+    ['SYSLOG', '#22d3ee', 'ASR1001-X  %PPP-5-UP  Virtual-Access2.14 up'],
+    ['AUDIT', '#fbbf24', 'admin  changed plan  sneha.pat  Home 100 -> Home 200'],
+    ['COA', '#60a5fa', 'CoA-ACK  sneha.pat  rate 200M/100M applied'],
+  ];
+  return (
+    <div className="logs-mock" aria-label="Example log stream">
+      <div className="logs-bar"><i /><i /><i /><span>syslog · auth · accounting</span></div>
+      <div className="logs-body">
+        {[...lines, ...lines].map(([t, c, x], i) => (
+          <div key={i} className="log-line"><b style={{ color: c }}>{t}</b> <span>{x}</span></div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function PortalMock() {
+  return (
+    <div className="mock" style={{ padding: 14 }}>
+      <div className="d-flex justify-content-between align-items-center mb-2">
+        <span style={{ fontSize: '.72rem', fontWeight: 700, color: 'var(--faint)', textTransform: 'uppercase', letterSpacing: '.08em' }}>My internet account</span>
+        <span className="pill green">Active</span>
+      </div>
+      <div className="fw-bold" style={{ fontFamily: 'var(--font-head)' }}>Home 100 Mbps</div>
+      <div className="text-muted-2" style={{ fontSize: '.78rem' }}>Expires in 6 days · 31.4 GB used this month</div>
+      <div className="mt-2" style={{ height: 8, background: 'var(--soft)', borderRadius: 6, overflow: 'hidden' }}><i style={{ display: 'block', height: '100%', width: '78%', background: 'var(--grad)' }} /></div>
+      <div className="d-flex gap-2 mt-3">
+        <span className="pill blue">UPI</span><span className="pill blue">Card</span><span className="pill blue">Net banking</span>
+        <span className="pill orange ms-auto">Recharge ₹699</span>
+      </div>
+    </div>
+  );
+}

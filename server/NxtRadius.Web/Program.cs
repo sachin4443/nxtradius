@@ -7,6 +7,8 @@ using NxtRadius.Web.Admin;
 using NxtRadius.Web.Data;
 using NxtRadius.Web.Enquiries;
 using NxtRadius.Web.Infrastructure;
+using NxtRadius.Web.Services;
+using Microsoft.AspNetCore.DataProtection;
 
 DotEnv.Load(Path.Combine(AppContext.BaseDirectory, ".env"));
 DotEnv.Load(Path.Combine(Directory.GetCurrentDirectory(), ".env"));
@@ -43,6 +45,11 @@ builder.Services.AddProblemDetails();
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddSingleton<DatabaseStatus>();
 builder.Services.AddSingleton<SettingsService>();
+builder.Services.AddSingleton<NxtRadius.Web.Services.IntegrationService>();
+builder.Services.AddSingleton<NxtRadius.Web.Services.ChatService>();
+builder.Services.AddSingleton<NxtRadius.Web.Services.JobAlertService>();
+// Keys for login cookies and encrypted secrets are kept in PostgreSQL, so they survive redeploys and app-pool restarts.
+builder.Services.AddDataProtection().SetApplicationName("NxtRadius.Web").PersistKeysToDbContext<AppDbContext>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
 {
@@ -73,6 +80,10 @@ builder.Services.AddRateLimiter(o =>
         await ctx.HttpContext.Response.WriteAsJsonAsync(new { message = "Too many attempts from your network. Please try again in a few minutes." }, ct);
     o.AddPolicy("enquiry", http => RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = Math.Max(1, enquiryCfg.RateLimitPermits), Window = TimeSpan.FromMinutes(Math.Max(1, enquiryCfg.RateLimitWindowMinutes)), QueueLimit = 0 }));
+    o.AddPolicy("track", http => RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    o.AddPolicy("chat", http => RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 40, Window = TimeSpan.FromMinutes(5), QueueLimit = 0 }));
     o.AddPolicy("login", http => RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(15), QueueLimit = 0 }));
 });
@@ -128,16 +139,20 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/api/health", (IOptions<SmtpOptions> smtp, IOptions<EnquiryOptions> enq, DatabaseStatus db) => Results.Ok(new
+app.MapGet("/api/health", async (IntegrationService integrations, DatabaseStatus db) =>
 {
-    status = "ok",
+    var mail = await integrations.GetMailConfigAsync();
     // Only reports whether settings exist – never their values.
-    database = db.Available,
-    smtpConfigured = !string.IsNullOrWhiteSpace(smtp.Value.Username) && !string.IsNullOrWhiteSpace(smtp.Value.Password),
-    recipientConfigured = !string.IsNullOrWhiteSpace(enq.Value.Recipient),
-}));
+    return Results.Ok(new
+    {
+        status = "ok",
+        database = db.Available,
+        smtpConfigured = !string.IsNullOrWhiteSpace(mail.Smtp.Username) && !string.IsNullOrWhiteSpace(mail.Smtp.Password),
+        recipientConfigured = !string.IsNullOrWhiteSpace(mail.Recipient),
+    });
+});
 
-app.MapPost("/api/enquiry", async (HttpContext http, IMailSender mail, IOptions<EnquiryOptions> eo, IOptions<SmtpOptions> so,
+app.MapPost("/api/enquiry", async (HttpContext http, IMailSender mail, IOptions<EnquiryOptions> eo, IntegrationService integrations,
     DatabaseStatus dbStatus, IServiceProvider sp, ILogger<Program> log, CancellationToken ct) =>
 {
     var o = eo.Value;
@@ -182,25 +197,26 @@ app.MapPost("/api/enquiry", async (HttpContext http, IMailSender mail, IOptions<
     }
 
     // 2) email the team (+ acknowledgement to the visitor) when SMTP is configured
-    var smtpReady = !string.IsNullOrWhiteSpace(o.Recipient) && !string.IsNullOrWhiteSpace(so.Value.Username) && !string.IsNullOrWhiteSpace(so.Value.Password);
+    var mailCfg = await integrations.GetMailConfigAsync(ct);
+    var smtpReady = mailCfg.Ready;
     var emailed = false;
     if (smtpReady)
     {
         var owner = EmailTemplates.Owner(q, o);
-        var messages = new List<OutgoingMail> { new(o.Recipient, o.CompanyName, EmailTemplates.OwnerSubject(q), owner.Html, owner.Text, q.Email, q.Name) };
-        if (o.SendAcknowledgement)
+        var messages = new List<OutgoingMail> { new(mailCfg.Recipient, o.CompanyName, EmailTemplates.OwnerSubject(q), owner.Html, owner.Text, q.Email, q.Name) };
+        if (mailCfg.SendAcknowledgement)
         {
             var ack = EmailTemplates.Acknowledgement(q, o);
-            messages.Add(new(q.Email, q.Name, EmailTemplates.AckSubject(q, o), ack.Html, ack.Text, o.Recipient, o.CompanyName));
+            messages.Add(new(q.Email, q.Name, EmailTemplates.AckSubject(q, o), ack.Html, ack.Text, mailCfg.Recipient, o.CompanyName));
         }
         try
         {
-            await mail.SendAsync(messages, ct);
+            await mail.SendAsync(mailCfg.Smtp, messages, ct);
             emailed = true;
         }
         catch (Exception ex) { log.LogError(ex, "Enquiry email delivery failed for {Type} / {Product}", q.EnquiryType, q.Product); }
     }
-    else log.LogWarning("SMTP is not configured – enquiry stored without email (set Smtp:Username / Smtp:Password).");
+    else log.LogWarning("SMTP is not configured – enquiry stored without email (Admin > Email & AI, or Smtp:Username / Smtp:Password).");
 
     if (record is not null && emailed)
     {
@@ -221,6 +237,8 @@ app.MapPost("/api/enquiry", async (HttpContext http, IMailSender mail, IOptions<
 }).RequireRateLimiting("enquiry");
 
 app.MapAdminApi();
+app.MapPublicFeatures();
+app.MapAdminFeatures();
 
 var redirects = app.Configuration.GetSection("Redirects").Get<Dictionary<string, string>>() ?? [];
 foreach (var (from, to) in redirects)

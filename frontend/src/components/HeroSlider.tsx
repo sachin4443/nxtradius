@@ -98,13 +98,13 @@ const slides: Slide[] = [
     ),
   },
   {
-    eyebrow: 'One company · Nine ready products',
+    eyebrow: 'One company · Nine products · B2B & B2C',
     title: (
       <>
         Software for <span className="text-gradient">every part</span> of your business
       </>
     ),
-    lead: 'WiFi hotspot, ISP sales CRM, payroll & HRMS, inventory ERP, task management, e-commerce – ready to deploy and customised to fit.',
+    lead: 'B2B software for ISPs, HR, payroll, inventory, CRM and e-commerce, plus B2C apps for consumers – ready to deploy and customised to fit.',
     points: ['Ready products you can see today', 'Your branding, your server', 'Custom development when you need more'],
     primary: { to: '/products', label: 'Explore all products' },
     secondary: { to: '/contact?type=Request%20a%20Demo', label: 'Request a free demo' },

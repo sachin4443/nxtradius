@@ -47,5 +47,13 @@ export interface Product {
   /** Illustrative interface preview used when no screenshots exist */
   preview?: 'payroll' | 'hr' | 'crm' | 'commerce';
   flagship?: boolean;
+  /** Who buys it: B2B (businesses), B2C (consumers) or both */
+  audience: ('B2B' | 'B2C')[];
+  /** "How it works" steps shown on the product page */
+  workflow: { title: string; text: string; icon: string }[];
+  /** Background photo (in /media/photos) for the modules section */
+  photo: string;
+  /** Screens are designed illustrations, not captures of the running app */
+  illustrative?: boolean;
   seo: { title: string; description: string; keywords: string };
 }

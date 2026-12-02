@@ -12,7 +12,7 @@ public sealed class FakeMailSender : IMailSender
 {
     public List<OutgoingMail> Sent { get; } = [];
     public bool Fail { get; set; }
-    public Task<bool[]> SendAsync(IReadOnlyList<OutgoingMail> messages, CancellationToken ct)
+    public Task<bool[]> SendAsync(SmtpOptions smtp, IReadOnlyList<OutgoingMail> messages, CancellationToken ct)
     {
         if (Fail) throw new InvalidOperationException("SMTP down");
         Sent.AddRange(messages);

@@ -101,7 +101,7 @@ if ($siteExists) {
   Set-Content $offline '<!doctype html><title>Updating</title><p style="font-family:sans-serif">NXT RADIUS is being updated - back in a moment.</p>'
   Start-Sleep -Seconds 3
 }
-& robocopy $out $SitePath /MIR /XF appsettings.Production.json app_offline.htm /XD logs .well-known /NFL /NDL /NJH /NJS /NP | Out-Null
+& robocopy $out $SitePath /MIR /XF appsettings.Production.json app_offline.htm /XD logs .well-known App_Data /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { Fail "Copy failed (robocopy code $LASTEXITCODE)." }
 New-Item "$SitePath\logs", "$SitePath\.well-known\acme-challenge" -ItemType Directory -Force | Out-Null
 & icacls $SitePath /grant "IIS AppPool\${PoolName}:(OI)(CI)M" /T /Q | Out-Null

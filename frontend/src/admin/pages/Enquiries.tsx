@@ -7,6 +7,7 @@ export default function Enquiries() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState('All');
+  const [type, setType] = useState('All');
   const [q, setQ] = useState('');
   const [query, setQuery] = useState('');
   const [sel, setSel] = useState<Enquiry | null>(null);
@@ -16,14 +17,14 @@ export default function Enquiries() {
 
   const load = useCallback(() => {
     setLoading(true);
-    const p = new URLSearchParams({ page: String(page), pageSize: String(pageSize), status, q: query });
+    const p = new URLSearchParams({ page: String(page), pageSize: String(pageSize), status, q: query, type });
     api<{ items: Enquiry[]; total: number }>(`/enquiries?${p}`).then((r) => { setItems(r.items); setTotal(r.total); setErr(''); }).catch((e) => setErr(e.message)).finally(() => setLoading(false));
-  }, [page, status, query]);
+  }, [page, status, query, type]);
   useEffect(load, [load]);
   useEffect(() => { const t = setTimeout(() => { setPage(1); setQuery(q.trim()); }, 350); return () => clearTimeout(t); }, [q]);
 
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  const exportHref = `/api/admin/enquiries/export.csv?${new URLSearchParams({ status, q: query })}`;
+  const exportHref = `/api/admin/enquiries/export.csv?${new URLSearchParams({ status, q: query, type })}`;
 
   return (
     <>
@@ -33,6 +34,9 @@ export default function Enquiries() {
       <div className="adm-card mb-3">
         <div className="d-flex flex-wrap gap-2 align-items-center">
           <div className="search-box flex-grow-1" style={{ minWidth: 220 }}><Search size={17} /><input className="form-control" placeholder="Search name, company, email, mobile, product, message…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search enquiries" /></div>
+          <select className="form-select" style={{ width: 'auto' }} value={type} onChange={(e) => { setType(e.target.value); setPage(1); }} aria-label="Enquiry type">
+            {['All', 'Request a Demo', 'Pricing Enquiry', 'Purchase Enquiry', 'Customization', 'Technical Support', 'General Enquiry', 'Franchise / Partnership', 'Chatbot Lead'].map((t) => <option key={t} value={t}>{t === 'All' ? 'All types' : t}</option>)}
+          </select>
           <div className="filter-bar">
             {['All', ...statuses].map((s) => <button key={s} type="button" className={status === s ? 'on' : ''} onClick={() => { setStatus(s); setPage(1); }}>{s}</button>)}
           </div>

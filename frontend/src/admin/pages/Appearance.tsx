@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Save, RotateCcw, Loader2, Monitor, Smartphone, Check } from 'lucide-react';
 import { api } from '../api';
-import { applySettings, fonts, presets, type SiteSettings } from '../../site/settings';
+import { fonts, presets, type SiteSettings } from '../../site/settings';
 
 type L = SiteSettings['layout'];
 
@@ -31,12 +31,17 @@ export default function Appearance() {
 
   useEffect(() => { api<SiteSettings>('/settings').then((r) => { setS(r); setSaved(r); }).catch((e) => setMsg(e.message)); }, []);
 
-  // live preview inside the iframe
+  // live preview inside the iframe (the previewed page listens for these messages)
   const push = () => {
-    const doc = frame.current?.contentDocument;
-    if (s && doc?.documentElement) applySettings(s, doc.documentElement);
+    const win = frame.current?.contentWindow;
+    if (s && win) win.postMessage({ type: 'nxt-preview', settings: s }, window.location.origin);
   };
   useEffect(push, [s]);
+  useEffect(() => {
+    const onReady = (e: MessageEvent) => { if (e.origin === window.location.origin && e.data?.type === 'nxt-preview-ready') push(); };
+    window.addEventListener('message', onReady);
+    return () => window.removeEventListener('message', onReady);
+  });
 
   if (!s) return <p className="text-muted-2">{msg || 'Loading…'}</p>;
   const dirty = JSON.stringify(s) !== JSON.stringify(saved);
@@ -128,7 +133,7 @@ export default function Appearance() {
               </div>
             </div>
             <div className={`adm-preview ${device}`}>
-              <iframe ref={frame} src={page} title="Website preview" onLoad={push} />
+              <iframe ref={frame} src={`${page}${page.includes('?') ? '&' : '?'}preview=1`} title="Website preview" onLoad={push} />
             </div>
           </div>
         </div>

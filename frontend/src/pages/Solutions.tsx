@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, AlertCircle } from 'lucide-react';
+import { ArrowRight, AlertCircle, CheckCircle2, Sparkles } from 'lucide-react';
 import { Seo, breadcrumbLd } from '../components/Seo';
 import { PageHero, CtaBand, photo } from '../components/ui';
 import { Icon } from '../components/Icon';
@@ -61,6 +61,18 @@ export default function Solutions() {
                       </div>
                     );
                   })}
+                  <div className="col-12 reveal">
+                    <div className="sol-out">
+                      <img src={photo(s.photo2, true)} alt="" loading="lazy" />
+                      <div className="sol-in">
+                        <span className="eyebrow" style={{ background: 'rgba(255,255,255,.12)', color: '#fff', borderColor: 'rgba(255,255,255,.2)' }}>What you get</span>
+                        <ul className="list-unstyled d-grid gap-2 mt-3 mb-0">
+                          {s.outcomes.map((o, k) => <li key={o} className="sol-pill" style={{ ['--d' as string]: `${k * 0.15}s` }}><CheckCircle2 size={17} /> {o}</li>)}
+                        </ul>
+                      </div>
+                      <span className="sol-badge"><Sparkles size={16} /> {s.products.length} NXT product{s.products.length > 1 ? 's' : ''}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
