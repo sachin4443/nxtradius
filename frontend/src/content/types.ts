@@ -45,7 +45,7 @@ export interface Product {
   /** Demo video in /media/<slug>/; null = recording slot shown instead */
   video: { file: string; poster: string; duration: string } | null;
   /** Illustrative interface preview used when no screenshots exist */
-  preview?: 'payroll' | 'nexhr' | 'reisnet';
+  preview?: 'payroll' | 'hr' | 'crm' | 'commerce';
   flagship?: boolean;
   seo: { title: string; description: string; keywords: string };
 }

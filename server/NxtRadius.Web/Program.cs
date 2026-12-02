@@ -7,7 +7,30 @@ using NxtRadius.Web.Infrastructure;
 DotEnv.Load(Path.Combine(AppContext.BaseDirectory, ".env"));
 DotEnv.Load(Path.Combine(Directory.GetCurrentDirectory(), ".env"));
 
+// The website files live in wwwroot (published). When running from Visual Studio / dotnet run without
+// a published wwwroot, fall back to the frontend build output (frontend/dist) so the site still opens.
+static string? FindFrontendDist()
+{
+    var cwd = Directory.GetCurrentDirectory();
+    foreach (var start in new[] { cwd, AppContext.BaseDirectory })
+    {
+        var dir = new DirectoryInfo(start);
+        for (var i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
+        {
+            var dist = Path.Combine(dir.FullName, "frontend", "dist");
+            if (File.Exists(Path.Combine(dist, "index.html"))) return dist;
+        }
+    }
+    return null;
+}
+
 var builder = WebApplication.CreateBuilder(args);
+if (!Directory.Exists(builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot"))
+    && FindFrontendDist() is { } dist)
+{
+    builder.Environment.WebRootPath = dist;
+    builder.Environment.WebRootFileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(dist);
+}
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.Section));
 builder.Services.Configure<EnquiryOptions>(builder.Configuration.GetSection(EnquiryOptions.Section));
 builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
@@ -18,7 +41,7 @@ if (builder.Configuration.GetValue<bool>("Proxy:TrustForwardedHeaders"))
     builder.Services.Configure<ForwardedHeadersOptions>(o =>
     {
         o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-        o.KnownNetworks.Clear();
+        o.KnownIPNetworks.Clear();
         o.KnownProxies.Clear();
     });
 

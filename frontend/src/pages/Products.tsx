@@ -10,10 +10,10 @@ import { site } from '../content/site';
 
 const compareRows: { label: string; test: (slug: string) => boolean | string }[] = [
   { label: 'Category', test: (s) => categories[products.find((p) => p.slug === s)!.category].label },
-  { label: 'Multi-tenant / multi-site', test: (s) => ['nxt-radius', 'nxt-hotspot', 'inventory-erp'].includes(s) },
-  { label: 'Customer / employee self-service', test: (s) => ['nxt-radius', 'nxt-hotspot', 'nxt-payroll', 'ecommerce-suite', 'reisnet-isp-crm', 'task-management'].includes(s) },
-  { label: 'Online payments', test: (s) => ['nxt-radius', 'nxt-hotspot', 'ecommerce-suite'].includes(s) },
-  { label: 'Excel import / export', test: (s) => ['nxt-radius', 'nxt-payroll', 'task-management', 'inventory-erp'].includes(s) },
+  { label: 'Multi-tenant / multi-site', test: (s) => ['nxt-radius', 'nxt-hotspot', 'nxt-inventory'].includes(s) },
+  { label: 'Customer / employee self-service', test: (s) => ['nxt-radius', 'nxt-hotspot', 'nxt-payroll', 'nxt-commerce', 'nxt-isp-crm', 'nxt-tasks'].includes(s) },
+  { label: 'Online payments', test: (s) => ['nxt-radius', 'nxt-hotspot', 'nxt-commerce'].includes(s) },
+  { label: 'Excel import / export', test: (s) => ['nxt-radius', 'nxt-payroll', 'nxt-tasks', 'nxt-inventory'].includes(s) },
   { label: 'Role-based access & audit log', test: () => true },
   { label: 'Live demo available', test: () => true },
 ];
@@ -46,7 +46,7 @@ export default function Products() {
     <>
       <Seo
         title="Software Products – ISP, Hotspot, CRM, Payroll, HR, Inventory, Task & E-commerce"
-        description="Explore NXT RADIUS software products: ISP billing & RADIUS, WiFi hotspot, ISP sales CRM, payroll & HRMS, HR management, inventory ERP, task management, e-commerce and NijMitra."
+        description="Explore NXT RADIUS software products: ISP billing & RADIUS, WiFi hotspot, ISP sales CRM, payroll & HRMS, HR management, inventory ERP, task management, e-commerce and NXT LifeVault."
         keywords="business software products, ISP software, payroll software, inventory software, task management software, ecommerce software"
         path="/products"
         jsonLd={[

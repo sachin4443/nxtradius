@@ -111,7 +111,7 @@ const slides: Slide[] = [
     visual: (
       <div className="stage">
         <div className="frame">
-          <BrowserFrame src="/media/inventory-erp/dashboard.webp" url="NXT Inventory · organisation dashboard" alt="NXT Inventory ERP dashboard" />
+          <BrowserFrame src="/media/nxt-inventory/dashboard.webp" url="NXT Inventory · organisation dashboard" alt="NXT Inventory ERP dashboard" />
         </div>
         <div className="float-card c" style={{ padding: 0, overflow: 'hidden', width: 130, right: '-6px', bottom: '-6px' }}>
           <img src="/media/nxt-hotspot/captive-portal-sm.webp" alt="NXT Hotspot captive portal on a phone" width={130} height={281} style={{ display: 'block', width: 130, height: 'auto' }} />

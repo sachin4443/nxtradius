@@ -83,7 +83,7 @@
    "h": 820
   }
  ],
- "inventory-erp": [
+ "nxt-inventory": [
   {
    "name": "dashboard",
    "w": 1600,
@@ -145,7 +145,7 @@
    "h": 1688
   }
  ],
- "task-management": [
+ "nxt-tasks": [
   {
    "name": "dashboard",
    "w": 1600,
@@ -187,7 +187,7 @@
    "h": 1000
   }
  ],
- "nijmitra": [
+ "nxt-lifevault": [
   {
    "name": "dashboard",
    "w": 1600,
@@ -217,28 +217,6 @@
    "name": "chat",
    "w": 1600,
    "h": 900
-  },
-  {
-   "name": "passwords-mobile",
-   "w": 1080,
-   "h": 1920
-  }
- ],
- "ecommerce-suite": [
-  {
-   "name": "home",
-   "w": 1440,
-   "h": 900
-  },
-  {
-   "name": "vendor-onboarding",
-   "w": 1440,
-   "h": 900
-  },
-  {
-   "name": "mobile",
-   "w": 780,
-   "h": 1688
   }
  ]
 }

@@ -46,7 +46,7 @@ const techGroups = [
   { icon: ShieldCheck, title: 'Security', items: ['JWT + refresh tokens', 'TOTP 2FA', 'AES-GCM encryption', 'Role-based access', 'Audit trails'] },
 ];
 
-const showcase = ['nxt-radius', 'nxt-hotspot', 'inventory-erp', 'task-management', 'nijmitra', 'ecommerce-suite'];
+const showcase = ['nxt-radius', 'nxt-hotspot', 'nxt-inventory', 'nxt-tasks', 'nxt-lifevault'];
 
 export default function Home() {
   const [tab, setTab] = useState(showcase[0]);

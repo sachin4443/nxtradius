@@ -26,7 +26,7 @@ const V = {
     ['active-sessions', 'Active sessions', 'Live sessions from RADIUS accounting, with disconnect on demand.'],
     ['organizations', 'Multi-tenant control', 'Super Admin manages organisations, plans, SMS and email templates.'],
   ]},
-  'inventory-erp': { product: 'NXT Inventory', short: 'NXT Inventory', tagline: 'Purchase, stock, sales, assets and Tally on an immutable ledger', scenes: [
+  'nxt-inventory': { product: 'NXT Inventory', short: 'NXT Inventory', tagline: 'Purchase, stock, sales, assets and Tally on an immutable ledger', scenes: [
     ['dashboard', 'Organisation dashboard', 'Stock value, purchases, sales and alerts in one view.'],
     ['purchase-order', 'Purchase orders', 'Create POs, receive GRNs and post stock automatically.'],
     ['current-stock', 'Multi-warehouse stock', 'Current stock per warehouse with transfers and audits.'],
@@ -36,7 +36,7 @@ const V = {
     ['tally', 'Tally integration', 'Map ledgers and sync with Tally – no double entry.'],
     ['mobile', 'Works on mobile', 'Responsive layouts for warehouse and sales teams.', 'phone'],
   ]},
-  'task-management': { product: 'ToDo Report', short: 'ToDo Report', tagline: 'Task and team management with reminders and performance insights', scenes: [
+  'nxt-tasks': { product: 'NXT Tasks', short: 'NXT Tasks', tagline: 'Task and team management with reminders and performance insights', scenes: [
     ['dashboard', 'Performance dashboard', 'Completion and on-time rates, status chart and weekly trend.'],
     ['my-tasks', 'My Tasks', 'Each employee sees open, overdue and due-soon tasks.'],
     ['task-detail', 'Task detail', 'Comments, work updates, history and attachments on every task.'],
@@ -44,18 +44,13 @@ const V = {
     ['team', 'Teams', 'Team leads track members, open tasks and overdue work.'],
     ['users-approval', 'User approvals', 'Self-registration with admin approval and Excel import.'],
   ]},
-  'nijmitra': { product: 'NijMitra', short: 'NijMitra', tagline: 'Aapka Personal Digital Saathi – money, documents and reminders', scenes: [
+  'nxt-lifevault': { product: 'NXT LifeVault', short: 'NXT LifeVault', tagline: 'Money, documents, passwords and reminders – in one secure app', scenes: [
     ['dashboard', 'Personal dashboard', 'Income, expenses, budget, money to receive and upcoming reminders.'],
     ['expenses', 'Expenses', 'Record and categorise daily spending.'],
     ['documents', 'Document vault', 'Keep important documents safe and viewable anywhere.'],
     ['udhar', 'Udhar manager', 'Track money to receive and money to pay.'],
     ['calendar', 'Calendar & reminders', 'Never miss a bill, renewal or meeting.'],
-    ['passwords-mobile', 'Zero-knowledge passwords', 'Client-side encrypted vault – the server never sees your passwords.', 'phone'],
-  ]},
-  'ecommerce-suite': { product: 'OneStop Commerce', short: 'OneStop Commerce', tagline: 'Multi-vendor marketplace, business directory and member portal', scenes: [
-    ['home', 'Corporate home', 'Group companies, services, marketplace, clubs and community in one site.'],
-    ['vendor-onboarding', 'Vendor onboarding', 'Vendors verify by OTP, upload KYC and go live after admin approval.'],
-    ['mobile', 'Installable PWA', 'App-like experience on Android, iPhone, Windows and Mac.', 'phone'],
+    ['chat', 'Friends & private chat', 'Real-time private chat with your contacts.'],
   ]},
 };
 (async () => {

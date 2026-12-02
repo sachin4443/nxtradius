@@ -7,20 +7,20 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'frontend', 'public', 'media
 H = os.path.join(SRC, 'wifihotspot/Documentation/manual/images')
 I = os.path.join(SRC, 'inventorymanagementmodule/docs/screenshots')
 N = os.path.join(SRC, 'nijmitra.com')
-E = os.path.join(SRC, 'onestopfullstop-ecommorce-and-enterprises/client/public/brand')
 SEL = {
  'nxt-radius': [(f'{CAP}/radius-dashboard.png','dashboard'),(f'{CAP}/radius-subscribers.png','subscribers'),(f'{CAP}/radius-nas.png','nas-mikrotik-cisco'),(f'{CAP}/radius-packages.png','packages'),(f'{CAP}/radius-login.png','login'),(f'{CAP}/radius-customer-login.png','customer-portal')],
  'nxt-hotspot': [(f'{H}/40-org-dashboard.png','dashboard'),(f'{H}/03-portal-phone.png','captive-portal'),(f'{H}/45-org-nas.png','nas'),(f'{H}/46-org-wifi.png','wifi-networks'),(f'{H}/49-org-packages.png','packages'),(f'{H}/50-org-vouchers.png','vouchers'),(f'{H}/55-org-active-sessions.png','active-sessions'),(f'{H}/53-org-branding.png','branding'),(f'{H}/33-sa-radius-monitor.png','radius-monitor'),(f'{H}/12-sa-organizations.png','organizations')],
- 'inventory-erp': [(f'{I}/69-organisation-dashboard.jpg','dashboard'),(f'{I}/28-products.jpg','products'),(f'{I}/32-purchase-order-editor.jpg','purchase-order'),(f'{I}/36-current-stock.jpg','current-stock'),(f'{I}/39-stock-ledger.jpg','stock-ledger'),(f'{I}/45-pos-cart.jpg','pos'),(f'{I}/48-asset-register.jpg','asset-register'),(f'{I}/58-report-builder.jpg','report-builder'),(f'{I}/60-tally-mappings.jpg','tally'),(f'{I}/63-barcode-labels.jpg','barcode-labels'),(f'{I}/67-batches-expiry.jpg','batches-expiry'),(f'{I}/72-mobile-dashboard.jpg','mobile')],
- 'task-management': [(f'{TASK}/t-001.jpg','dashboard'),(f'{TASK}/t-020.jpg','my-tasks'),(f'{TASK}/t-022.jpg','task-detail'),(f'{TASK}/t-024.jpg','update-progress'),(f'{TASK}/t-046.jpg','team'),(f'{TASK}/t-051.jpg','workload'),(f'{TASK}/t-057.jpg','users-approval'),(f'{TASK}/t-065.jpg','create-user')],
- 'nijmitra': [(f'{N}/NIJMITRA.Web/public/branding/screens/dashboard.webp','dashboard'),(f'{N}/android/play-store/tablet-10in/02-expenses.png','expenses'),(f'{N}/android/play-store/tablet-10in/03-documents.png','documents'),(f'{N}/android/play-store/tablet-10in/04-udhar.png','udhar'),(f'{N}/android/play-store/tablet-10in/05-calendar.png','calendar'),(f'{N}/android/play-store/tablet-10in/06-chat.png','chat'),(f'{N}/android/play-store/screenshots-marketing-en/05-passwords.png','passwords-mobile')],
- 'ecommerce-suite': [(f'{E}/screenshot-wide.webp','home'),(f'{CAP}/eco2_vendor_register.png','vendor-onboarding'),(f'{E}/screenshot-narrow.webp','mobile')],
+ 'nxt-inventory': [(f'{I}/69-organisation-dashboard.jpg','dashboard'),(f'{I}/28-products.jpg','products'),(f'{I}/32-purchase-order-editor.jpg','purchase-order'),(f'{I}/36-current-stock.jpg','current-stock'),(f'{I}/39-stock-ledger.jpg','stock-ledger'),(f'{I}/45-pos-cart.jpg','pos'),(f'{I}/48-asset-register.jpg','asset-register'),(f'{I}/58-report-builder.jpg','report-builder'),(f'{I}/60-tally-mappings.jpg','tally'),(f'{I}/63-barcode-labels.jpg','barcode-labels'),(f'{I}/67-batches-expiry.jpg','batches-expiry'),(f'{I}/72-mobile-dashboard.jpg','mobile')],
+ 'nxt-tasks': [(f'{TASK}/t-001.jpg','dashboard'),(f'{TASK}/t-020.jpg','my-tasks'),(f'{TASK}/t-022.jpg','task-detail'),(f'{TASK}/t-024.jpg','update-progress'),(f'{TASK}/t-046.jpg','team'),(f'{TASK}/t-051.jpg','workload'),(f'{TASK}/t-057.jpg','users-approval'),(f'{TASK}/t-065.jpg','create-user')],
+ 'nxt-lifevault': [(f'{N}/NIJMITRA.Web/public/branding/screens/dashboard.webp','dashboard'),(f'{N}/android/play-store/tablet-10in/02-expenses.png','expenses'),(f'{N}/android/play-store/tablet-10in/03-documents.png','documents'),(f'{N}/android/play-store/tablet-10in/04-udhar.png','udhar'),(f'{N}/android/play-store/tablet-10in/05-calendar.png','calendar'),(f'{N}/android/play-store/tablet-10in/06-chat.png','chat')],
 }
 manifest = {}
 for slug, items in SEL.items():
     os.makedirs(os.path.join(OUT, slug), exist_ok=True); manifest[slug] = []
     for src, name in items:
         im = Image.open(src).convert('RGB')
+        if im.height > im.width * 1.1 and im.width > 1000:  # very tall desktop page -> keep the top part
+            im = im.crop((0, 0, im.width, round(im.width * 0.6)))
         for suffix, w in (('', 1600), ('-sm', 720)):
             c = im.copy()
             if c.width > w: c = c.resize((w, round(c.height * w / c.width)), Image.LANCZOS)

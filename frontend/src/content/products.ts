@@ -178,11 +178,11 @@ export const products: Product[] = [
     },
   },
 
-  // ---------------------------------------------------------------- REISNET CRM
+  // ---------------------------------------------------------------- NXT ISP CRM
   {
-    slug: 'reisnet-isp-crm',
-    name: 'Reisnet – ISP Sales CRM',
-    shortName: 'Reisnet CRM',
+    slug: 'nxt-isp-crm',
+    name: 'NXT ISP CRM – Sales & Service CRM for ISPs',
+    shortName: 'NXT ISP CRM',
     tagline: 'From first enquiry to live link and invoice – one workflow for ISP sales.',
     category: 'crm',
     icon: 'Handshake',
@@ -197,8 +197,8 @@ export const products: Product[] = [
     ],
     industries: ['Internet Service Providers', 'Telecom & Networking', 'Enterprise connectivity sellers'],
     intro: [
-      'Reisnet follows an enterprise connectivity deal through every department. Sales and telecalling capture leads and opportunities; the network team records feasibility; documentation, approvals and order confirmation follow; purchase orders are issued and the delivery team schedules installation and testing.',
-      'Once a link is live, Reisnet handles RA generation and customer acceptance, billing and invoices, and every later change request – bandwidth upgrade or downgrade, shifting, additional IPs and cancellation – with a tracker for each.',
+      'NXT ISP CRM follows an enterprise connectivity deal through every department. Sales and telecalling capture leads and opportunities; the network team records feasibility; documentation, approvals and order confirmation follow; purchase orders are issued and the delivery team schedules installation and testing.',
+      'Once a link is live, NXT ISP CRM handles RA generation and customer acceptance, billing and invoices, and every later change request – bandwidth upgrade or downgrade, shifting, additional IPs and cancellation – with a tracker for each.',
     ],
     features: [
       { icon: 'PhoneCall', title: 'Telecalling & leads', text: 'Telecalling entries, sales tracker, customers and opportunities in one place.' },
@@ -227,15 +227,15 @@ export const products: Product[] = [
     suitableFor: ['ISPs selling leased lines / ILL', 'Enterprise connectivity providers', 'Telecom resellers with field delivery teams'],
     deployment: ['On-premise IIS deployment', 'Workflow stages tailored to your sales process', 'Invoice format with your branding', 'Data migration from spreadsheets'],
     faqs: [
-      { q: 'Is Reisnet the same as NXT Radius?', a: 'No. NXT Radius runs the network and subscriber billing for broadband; Reisnet manages the sales, delivery and service workflow, especially for enterprise links.' },
+      { q: 'Is NXT ISP CRM the same as NXT Radius?', a: 'No. NXT Radius runs the network and subscriber billing for broadband; NXT ISP CRM manages the sales, delivery and service workflow, especially for enterprise links.' },
       { q: 'Can the workflow stages be changed?', a: 'Yes. Stages, forms and reports can be customised to match your sales and delivery process.' },
       { q: 'Does it include a customer login?', a: 'Yes. Clients have their own area for support and KYC.' },
     ],
     screenshots: [],
     video: null,
-    preview: 'reisnet',
+    preview: 'crm',
     seo: {
-      title: 'Reisnet – ISP Sales CRM for Leased Line & Enterprise Links',
+      title: 'NXT ISP CRM – ISP Sales CRM for Leased Line & Enterprise Links',
       description: 'ISP sales CRM: leads, telecalling, feasibility, CPAC, PO, delivery testing, RA acceptance, billing and change requests in one workflow.',
       keywords: 'ISP CRM, leased line CRM, telecom sales CRM, feasibility management, ISP order management',
     },
@@ -304,11 +304,11 @@ export const products: Product[] = [
     },
   },
 
-  // ---------------------------------------------------------------- NEXHR
+  // ---------------------------------------------------------------- NXT HR
   {
-    slug: 'nexhr',
-    name: 'NexHR – HR Management System',
-    shortName: 'NexHR',
+    slug: 'nxt-hr',
+    name: 'NXT HR – HR Management System',
+    shortName: 'NXT HR',
     tagline: 'One complete, well-structured employee master for your HR team.',
     category: 'hr',
     icon: 'IdCard',
@@ -323,7 +323,7 @@ export const products: Product[] = [
     ],
     industries: ['HR & Administration', 'Corporate Organizations', 'Small & Medium Businesses'],
     intro: [
-      'NexHR gives HR teams a single, complete record for every employee. Nine structured tabs capture basic details, job information, addresses, family, education, experience, bank details, PF/ESI numbers and documents – everything payroll, compliance and audits need later.',
+      'NXT HR gives HR teams a single, complete record for every employee. Nine structured tabs capture basic details, job information, addresses, family, education, experience, bank details, PF/ESI numbers and documents – everything payroll, compliance and audits need later.',
       'Organisation masters (country, state, city, branch, department, designation, gender and shift) keep data consistent, while role-based menus and permissions decide who can see and edit what. Activity tracking and audit logs record every change.',
     ],
     features: [
@@ -350,14 +350,14 @@ export const products: Product[] = [
     suitableFor: ['Growing companies formalising HR records', 'Multi-branch organisations', 'Businesses planning a custom HRMS'],
     deployment: ['On-premise IIS or cloud deployment', 'Custom fields and masters', 'Extension with attendance, leave or payroll (see NXT Payroll)'],
     faqs: [
-      { q: 'How is NexHR different from NXT Payroll?', a: 'NexHR focuses on the HR core – a complete employee master, masters, permissions and audit. NXT Payroll adds payroll, statutory compliance, attendance and ESS. They can be offered together or separately.' },
-      { q: 'Can we add our own fields?', a: 'Yes. NexHR is designed to be customised for your organisation.' },
+      { q: 'How is NXT HR different from NXT Payroll?', a: 'NXT HR focuses on the HR core – a complete employee master, masters, permissions and audit. NXT Payroll adds payroll, statutory compliance, attendance and ESS. They can be offered together or separately.' },
+      { q: 'Can we add our own fields?', a: 'Yes. NXT HR is designed to be customised for your organisation.' },
     ],
     screenshots: [],
     video: null,
-    preview: 'nexhr',
+    preview: 'hr',
     seo: {
-      title: 'NexHR – HR Management Software with Employee Master & Audit',
+      title: 'NXT HR – HR Management Software with Employee Master & Audit',
       description: 'HR management system with a 9-tab employee master, organisation masters, role-based menus, activity tracking and audit logs.',
       keywords: 'HR management software, employee master, HRMS India, employee database software',
     },
@@ -365,7 +365,7 @@ export const products: Product[] = [
 
   // ---------------------------------------------------------------- INVENTORY
   {
-    slug: 'inventory-erp',
+    slug: 'nxt-inventory',
     name: 'NXT Inventory – ERP & Inventory Management',
     shortName: 'NXT Inventory',
     tagline: 'Purchase, stock, sales, assets and Tally – on an immutable stock ledger.',
@@ -441,9 +441,9 @@ export const products: Product[] = [
 
   // ---------------------------------------------------------------- TASK
   {
-    slug: 'task-management',
-    name: 'ToDo Report – Task & Team Management',
-    shortName: 'ToDo Report',
+    slug: 'nxt-tasks',
+    name: 'NXT Tasks – Task & Team Management',
+    shortName: 'NXT Tasks',
     tagline: 'Assign, track and measure work – with deadlines your team actually meets.',
     category: 'productivity',
     icon: 'ListChecks',
@@ -458,7 +458,7 @@ export const products: Product[] = [
     ],
     industries: ['Small & Medium Businesses', 'Corporate Organizations', 'HR & Administration'],
     intro: [
-      'ToDo Report gives managers a clear view of who is doing what. Create tasks, assign them to people or teams, set priority and due date, and follow progress through comments, work updates and attachments.',
+      'NXT Tasks gives managers a clear view of who is doing what. Create tasks, assign them to people or teams, set priority and due date, and follow progress through comments, work updates and attachments.',
       'Deadline and overdue reminders go out in-app and by email. The performance dashboard shows completion and on-time rates, status and priority charts, weekly trends and workload by employee and team.',
     ],
     features: [
@@ -504,7 +504,7 @@ export const products: Product[] = [
     ],
     video: { file: 'demo', poster: 'dashboard', duration: '0:37' },
     seo: {
-      title: 'ToDo Report – Task Management Software for Teams',
+      title: 'NXT Tasks – Task Management Software for Teams',
       description: 'Task and team management software with priorities, progress, attachments, email reminders, roles and a performance dashboard.',
       keywords: 'task management software, team task tracker, employee task management, project task software',
     },
@@ -512,9 +512,9 @@ export const products: Product[] = [
 
   // ---------------------------------------------------------------- ECOMMERCE
   {
-    slug: 'ecommerce-suite',
-    name: 'OneStop Commerce – Marketplace & Enterprise Portal',
-    shortName: 'OneStop Commerce',
+    slug: 'nxt-commerce',
+    name: 'NXT Commerce – Marketplace & Enterprise Portal',
+    shortName: 'NXT Commerce',
     tagline: 'A multi-vendor marketplace, business directory and member portal in one PWA.',
     category: 'commerce',
     icon: 'Store',
@@ -529,7 +529,7 @@ export const products: Product[] = [
     ],
     industries: ['E-commerce Businesses', 'Retail & Distribution', 'Business groups & associations'],
     intro: [
-      'OneStop Commerce is the platform behind onestopfullstop.com – a group of diverse businesses that needed one website for its companies, services, marketplace, clubs and community programmes.',
+      'NXT Commerce is a complete platform for business groups and marketplaces: one website for your companies, services, online store, clubs and community programmes.',
       'Vendors register with KYC documents and go live after approval; customers browse, compare, add to cart, sign in with OTP and pay through Razorpay or a manual/COD workflow, with invoices, returns and verified reviews. Clubs get microsites with events, ticket tiers and QR entry passes, and HR publishes vacancies that candidates apply to online.',
     ],
     features: [
@@ -563,24 +563,21 @@ export const products: Product[] = [
       { q: 'Which payment methods are supported?', a: 'Razorpay online payments or a manual/COD workflow.' },
       { q: 'Is there a mobile app?', a: 'It is an installable Progressive Web App that works on phones, tablets and desktops.' },
     ],
-    screenshots: [
-      { file: 'home', caption: 'Corporate home page with group businesses' },
-      { file: 'vendor-onboarding', caption: 'Vendor onboarding with mobile OTP verification' },
-      { file: 'mobile', caption: 'Mobile PWA layout' },
-    ],
-    video: { file: 'demo', poster: 'home', duration: '0:22' },
+    screenshots: [],
+    video: null,
+    preview: 'commerce',
     seo: {
-      title: 'OneStop Commerce – Multi-Vendor Marketplace & Business Portal',
+      title: 'NXT Commerce – Multi-Vendor Marketplace & Business Portal',
       description: 'Multi-vendor e-commerce marketplace with vendor KYC, Razorpay checkout, clubs & events ticketing, careers and member portals as an installable PWA.',
       keywords: 'multi vendor marketplace software, ecommerce platform India, vendor marketplace, event ticketing portal',
     },
   },
 
-  // ---------------------------------------------------------------- NIJMITRA
+  // ---------------------------------------------------------------- NXT LIFEVAULT
   {
-    slug: 'nijmitra',
-    name: 'NijMitra – Personal Digital Saathi',
-    shortName: 'NijMitra',
+    slug: 'nxt-lifevault',
+    name: 'NXT LifeVault – Personal Finance & Digital Vault',
+    shortName: 'NXT LifeVault',
     tagline: 'Money, documents, passwords and reminders – your personal life in one secure app.',
     category: 'personal',
     icon: 'HeartHandshake',
@@ -595,8 +592,8 @@ export const products: Product[] = [
     ],
     industries: ['Consumers & families', 'Small business owners', 'White-label app partners'],
     intro: [
-      'NijMitra – “Aapka Personal Digital Saathi” – is a secure home for everything personal: monthly income and expenses, budgets, money to receive and to pay, important documents, passwords, contacts, a diary, calendar and reminders.',
-      'Security is built in: PBKDF2 password hashing, rotating refresh tokens, optional TOTP 2FA, AES-256-GCM encryption and a client-side encrypted password vault. It ships as an installable PWA at nijmitra.com and as an Android app.',
+      'NXT LifeVault is a secure home for everything personal: monthly income and expenses, budgets, money to receive and to pay, important documents, passwords, contacts, a diary, calendar and reminders.',
+      'Security is built in: PBKDF2 password hashing, rotating refresh tokens, optional TOTP 2FA, AES-256-GCM encryption and a client-side encrypted password vault. It ships as an installable PWA and as an Android app.',
     ],
     features: [
       { icon: 'PiggyBank', title: 'Finance & budgets', text: 'Income, expenses, monthly budget and category charts.' },
@@ -626,7 +623,7 @@ export const products: Product[] = [
     deployment: ['Live as a PWA and Android app', 'White-label version with your brand on request'],
     faqs: [
       { q: 'Is my password vault safe?', a: 'The password vault is encrypted on your device (zero-knowledge), so the server never sees your passwords.' },
-      { q: 'Is there an Android app?', a: 'Yes. NijMitra is available as an installable PWA and an Android app.' },
+      { q: 'Is there an Android app?', a: 'Yes. NXT LifeVault is available as an installable PWA and an Android app.' },
     ],
     screenshots: [
       { file: 'dashboard', caption: 'Personal dashboard – income, expenses, budget and reminders' },
@@ -635,13 +632,12 @@ export const products: Product[] = [
       { file: 'udhar', caption: 'Udhar manager' },
       { file: 'calendar', caption: 'Calendar' },
       { file: 'chat', caption: 'Friends & chat' },
-      { file: 'passwords-mobile', caption: 'Password manager on mobile' },
     ],
     video: { file: 'demo', poster: 'dashboard', duration: '0:37' },
     seo: {
-      title: 'NijMitra – Personal Finance, Document Vault & Password Manager App',
-      description: 'NijMitra is a secure personal app for expenses, budgets, udhar, documents, passwords, reminders and chat – PWA and Android.',
-      keywords: 'personal finance app India, udhar app, document vault app, password manager app, NijMitra',
+      title: 'NXT LifeVault – Personal Finance, Document Vault & Password Manager App',
+      description: 'NXT LifeVault is a secure personal app for expenses, budgets, udhar, documents, passwords, reminders and chat – PWA and Android.',
+      keywords: 'personal finance app India, udhar app, document vault app, password manager app',
     },
   },
 ];

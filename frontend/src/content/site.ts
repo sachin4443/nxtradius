@@ -30,7 +30,7 @@ export const solutions = [
     icon: 'RadioTower',
     text: 'Authenticate every PPPoE login, bill every subscriber and give resellers their own wallets – while your sales team closes enterprise links in a dedicated CRM.',
     challenges: ['Manual router configuration', 'Expired users still browsing', 'Reseller credit and collections', 'No single view of online users'],
-    products: ['nxt-radius', 'reisnet-isp-crm', 'nxt-hotspot'],
+    products: ['nxt-radius', 'nxt-isp-crm', 'nxt-hotspot'],
   },
   {
     slug: 'telecom-networking',
@@ -38,7 +38,7 @@ export const solutions = [
     icon: 'Network',
     text: 'RADIUS AAA, CoA and SNMP monitoring for MikroTik and Cisco networks, plus a delivery workflow for feasibility, installation and acceptance testing.',
     challenges: ['Mixed MikroTik and Cisco estates', 'Speed changes need router logins', 'Delivery and acceptance tracking', 'Compliance logs'],
-    products: ['nxt-radius', 'reisnet-isp-crm', 'nxt-hotspot'],
+    products: ['nxt-radius', 'nxt-isp-crm', 'nxt-hotspot'],
   },
   {
     slug: 'hospitality-public-wifi',
@@ -54,7 +54,7 @@ export const solutions = [
     icon: 'Boxes',
     text: 'Purchase, multi-warehouse stock, POS billing, batches and expiry, with Tally integration so accounts always match the warehouse.',
     challenges: ['Stock mismatch between godowns', 'Expired or dead stock', 'Double entry in Tally', 'Slow billing counters'],
-    products: ['inventory-erp', 'ecommerce-suite'],
+    products: ['nxt-inventory', 'nxt-commerce'],
   },
   {
     slug: 'small-medium-businesses',
@@ -62,7 +62,7 @@ export const solutions = [
     icon: 'Briefcase',
     text: 'Affordable, ready software for the core of a growing business – people, payroll, stock and daily work – that can be customised as you grow.',
     challenges: ['Excel sheets everywhere', 'Payroll and compliance effort', 'No visibility of team work', 'Software that does not fit'],
-    products: ['nxt-payroll', 'inventory-erp', 'task-management', 'nexhr'],
+    products: ['nxt-payroll', 'nxt-inventory', 'nxt-tasks', 'nxt-hr'],
   },
   {
     slug: 'corporate-organizations',
@@ -70,7 +70,7 @@ export const solutions = [
     icon: 'Building2',
     text: 'Role-based, audited systems for HR, payroll, assets and task performance across branches and departments.',
     challenges: ['Multi-branch data control', 'Audit requirements', 'Asset tracking', 'Department performance'],
-    products: ['nxt-payroll', 'nexhr', 'task-management', 'inventory-erp'],
+    products: ['nxt-payroll', 'nxt-hr', 'nxt-tasks', 'nxt-inventory'],
   },
   {
     slug: 'hr-administration',
@@ -78,7 +78,7 @@ export const solutions = [
     icon: 'IdCard',
     text: 'A complete employee master, attendance and leave, payroll with PF/ESIC/PT/TDS and a self-service portal for employees.',
     challenges: ['Incomplete employee records', 'Manual attendance', 'Statutory reports', 'Payslip and leave queries'],
-    products: ['nexhr', 'nxt-payroll', 'task-management'],
+    products: ['nxt-hr', 'nxt-payroll', 'nxt-tasks'],
   },
   {
     slug: 'ecommerce-businesses',
@@ -86,7 +86,7 @@ export const solutions = [
     icon: 'Store',
     text: 'Launch a multi-vendor marketplace with KYC, payments and invoices, backed by inventory that knows exactly what is in stock.',
     challenges: ['Vendor onboarding and trust', 'Payments and returns', 'Stock across channels', 'Mobile shoppers'],
-    products: ['ecommerce-suite', 'inventory-erp'],
+    products: ['nxt-commerce', 'nxt-inventory'],
   },
 ];
 

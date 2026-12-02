@@ -1,6 +1,6 @@
 /**
  * Small HTML "interface snippets" used as visuals.
- * The RADIUS snippets mirror real NXT Radius screens; the payroll / NexHR / Reisnet previews are
+ * The RADIUS snippets mirror real NXT Radius screens; the payroll / HR / CRM / commerce previews are
  * illustrative layouts built from those products' real module names (no screenshots exist yet).
  */
 export function SessionsMock() {
@@ -103,7 +103,7 @@ function Kpis({ items }: { items: [string, string, string][] }) {
   );
 }
 
-export function PreviewMock({ kind, compact }: { kind: 'payroll' | 'nexhr' | 'reisnet'; compact?: boolean }) {
+export function PreviewMock({ kind, compact }: { kind: 'payroll' | 'hr' | 'crm' | 'commerce'; compact?: boolean }) {
   if (kind === 'payroll') {
     const rows = [['Basic', '₹32,000'], ['HRA', '₹12,800'], ['Special allowance', '₹9,200'], ['PF (employee)', '− ₹1,800'], ['ESIC', '− ₹0'], ['Professional Tax', '− ₹200'], ['TDS', '− ₹1,450']];
     return (
@@ -118,10 +118,10 @@ export function PreviewMock({ kind, compact }: { kind: 'payroll' | 'nexhr' | 're
       </Shell>
     );
   }
-  if (kind === 'nexhr') {
+  if (kind === 'hr') {
     const tabs = ['Basic', 'Job', 'Address', 'Family', 'Education', 'Experience', 'Bank', 'PF / ESI', 'Documents'];
     return (
-      <Shell title="NexHR · Employee master" compact={compact}>
+      <Shell title="NXT HR · Employee master" compact={compact}>
         <div className="d-flex flex-wrap gap-1 mb-2">
           {tabs.slice(0, compact ? 6 : 9).map((t, i) => <span key={t} className={`pill ${i === 0 ? 'violet' : 'gray'}`}>{t}</span>)}
         </div>
@@ -133,9 +133,28 @@ export function PreviewMock({ kind, compact }: { kind: 'payroll' | 'nexhr' | 're
       </Shell>
     );
   }
+  if (kind === 'commerce') {
+    const items: [string, string, string][] = [['Wireless Earbuds Pro', 'Urban Gadgets', '₹1,999'], ['Organic Forest Honey', 'Green Valley', '₹349'], ['Handloom Silk Saree', 'Weavers Co-op', '₹4,499']];
+    return (
+      <Shell title="NXT Commerce · Marketplace" compact={compact}>
+        <Kpis items={[['Vendors', '42', '#0a1633'], ['Orders today', '186', '#c026d3'], ['GMV (month)', '₹18.4L', '#059669']]} />
+        <div className="mock mt-2">
+          <div className="mock-head"><span>Product · vendor</span><span>Price</span></div>
+          {items.slice(0, compact ? 2 : 3).map(([n, v, p]) => (
+            <div className="mock-row" key={n}><span className="av">{n[0]}</span><span><strong className="d-block" style={{ fontSize: '.8rem' }}>{n}</strong><span className="text-muted-2" style={{ fontSize: '.72rem' }}>{v} · KYC verified</span></span><span className="right fw-bold">{p}</span></div>
+          ))}
+        </div>
+        {!compact && (
+          <div className="d-flex flex-wrap gap-1 mt-2">
+            {['Razorpay checkout', 'COD workflow', 'QR event passes', 'Vendor approval'].map((t) => <span key={t} className="pill violet">{t}</span>)}
+          </div>
+        )}
+      </Shell>
+    );
+  }
   const stages = ['Lead', 'Feasibility', 'CPAC', 'Approval', 'PO', 'Delivery', 'RA accepted', 'Billing'];
   return (
-    <Shell title="Reisnet · Opportunity pipeline" compact={compact}>
+    <Shell title="NXT ISP CRM · Opportunity pipeline" compact={compact}>
       <div className="d-flex flex-wrap gap-1 mb-2">
         {stages.map((s, i) => <span key={s} className={`pill ${i < 5 ? 'blue' : 'gray'}`}>{i + 1}. {s}</span>)}
       </div>
