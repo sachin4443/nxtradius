@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Users, Router, ShieldCheck, Server, Database, BarChart3, Layers, Code2, Rocket, Headphones, Lock, Cpu,
-  Workflow, Gauge, Wallet, FileText, Activity, PlayCircle, Smartphone, Globe2, PenTool, TestTube2, LifeBuoy,
+  ArrowRight, Users, Router, ShieldCheck, BarChart3, Code2, Rocket, Lock,
+  Workflow, Gauge, Wallet, FileText, Activity, PlayCircle, Award, CheckCircle2, Clock,
 } from 'lucide-react';
 import { HeroSlider } from '../components/HeroSlider';
+import { HeroCentered, HeroDark } from '../components/HeroVariants';
 import { Seo, organizationLd } from '../components/Seo';
-import { SectionHead, CheckList, CtaBand, BrowserFrame } from '../components/ui';
+import { SectionHead, CheckList, CtaBand, BrowserFrame, PhotoSection, ServiceCard, ProcessSteps, photo } from '../components/ui';
 import { ProductCard } from '../components/ProductCard';
 import { SessionsMock, PlansMock, ResellerMock, TrafficMock } from '../components/Mockups';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { Icon } from '../components/Icon';
 import { products, productImage } from '../content/products';
+import { services, process } from '../content/services';
 import { site, solutions } from '../content/site';
 
 const radiusCards = [
@@ -22,29 +24,24 @@ const radiusCards = [
 ];
 
 const why = [
-  { icon: Rocket, title: 'Ready products, not promises', text: 'Every product on this site is already built and can be demonstrated live.' },
-  { icon: Layers, title: 'Customised to fit', text: 'We adapt fields, workflows, reports and branding to the way you work.' },
-  { icon: Server, title: 'Your server, your data', text: 'Deploy on your own Windows/IIS server or cloud VM. No lock-in to our hosting.' },
-  { icon: Lock, title: 'Security built in', text: 'Role-based access, audit logs, 2FA options and encrypted secrets across products.' },
-  { icon: Headphones, title: 'Direct engineering support', text: 'You talk to the people who build the software – from set-up to go-live.' },
-  { icon: Code2, title: 'Modern, maintainable stack', text: '.NET, React, TypeScript and PostgreSQL – technologies with a long future.' },
-];
-
-const benefits = [
-  { icon: Workflow, title: 'Automation', text: 'Expiry disconnects, reminders, payroll runs and stock postings happen automatically.' },
-  { icon: Gauge, title: 'Productivity', text: 'Teams stop re-typing data between Excel sheets, routers and accounting.' },
-  { icon: Wallet, title: 'Cost savings', text: 'One-time or subscription pricing without per-feature surprises.' },
-  { icon: BarChart3, title: 'Visibility', text: 'Dashboards show revenue, usage, stock and performance in real time.' },
+  { icon: 'Rocket', c: '#1f5eff', title: 'Ready products, not promises', text: 'Every product on this site is already built and can be demonstrated live.' },
+  { icon: 'Layers', c: '#7c3aed', title: 'Customised to fit', text: 'Fields, workflows, reports and branding adapted to the way you work.' },
+  { icon: 'Server', c: '#0891b2', title: 'Your server, your data', text: 'Deploy on your own server or cloud – no lock-in to our hosting.' },
+  { icon: 'Lock', c: '#059669', title: 'Security built in', text: 'Role-based access, audit logs, 2FA options and encrypted secrets.' },
+  { icon: 'Headphones', c: '#ea580c', title: 'Direct engineering support', text: 'You talk to the people who build the software – set-up to go-live.' },
+  { icon: 'Code2', c: '#db2777', title: 'Modern, maintainable stack', text: 'Proven enterprise technology with a long future.' },
 ];
 
 const techGroups = [
-  { icon: Cpu, title: 'Backend', items: ['ASP.NET Core', 'C# / .NET 8–10', 'Node.js + Express', 'REST APIs + Swagger', 'SignalR real-time'] },
-  { icon: Globe2, title: 'Frontend', items: ['React + TypeScript', 'Vite', 'Next.js', 'Blazor', 'Bootstrap / Tailwind', 'PWA'] },
-  { icon: Database, title: 'Data', items: ['PostgreSQL', 'SQL Server', 'Entity Framework Core', 'Supabase', 'Excel import / export'] },
-  { icon: Router, title: 'Networking', items: ['RADIUS (RFC 2865/2866/5176)', 'MikroTik RouterOS API', 'Cisco IOS / IOS-XE / IOS-XR', 'SNMP', 'Syslog'] },
-  { icon: Smartphone, title: 'Integrations', items: ['Razorpay', 'SMS gateways', 'SMTP email', 'Tally', 'WhatsApp click-to-chat'] },
-  { icon: ShieldCheck, title: 'Security', items: ['JWT + refresh tokens', 'TOTP 2FA', 'AES-GCM encryption', 'Role-based access', 'Audit trails'] },
+  { icon: 'Cpu', c: '#60a5fa', title: 'Backend', items: ['ASP.NET Core', 'C# / .NET', 'Node.js', 'REST APIs', 'Real-time (SignalR)'] },
+  { icon: 'Globe2', c: '#a78bfa', title: 'Frontend & mobile', items: ['React + TypeScript', 'Next.js', 'Blazor', 'PWA', 'Android'] },
+  { icon: 'Database', c: '#34d399', title: 'Data', items: ['PostgreSQL', 'SQL Server', 'Entity Framework', 'Reporting & Excel'] },
+  { icon: 'Router', c: '#22d3ee', title: 'Networking', items: ['RADIUS (RFC 2865/2866/5176)', 'MikroTik RouterOS', 'Cisco IOS / IOS-XE / IOS-XR', 'SNMP & Syslog'] },
+  { icon: 'Workflow', c: '#fbbf24', title: 'Integrations', items: ['Razorpay & UPI', 'SMS gateways', 'SMTP email', 'Tally'] },
+  { icon: 'ShieldCheck', c: '#f472b6', title: 'Security', items: ['JWT & refresh tokens', 'TOTP 2FA', 'AES-GCM encryption', 'Audit trails'] },
 ];
+
+const integrations = ['MikroTik RouterOS', 'Cisco IOS · IOS-XE · IOS-XR', 'Razorpay', 'UPI & cards', 'Tally', 'SMS gateways', 'Excel import / export', 'Android & iPhone (PWA)', 'SNMP monitoring', 'Email automation'];
 
 const showcase = ['nxt-radius', 'nxt-hotspot', 'nxt-inventory', 'nxt-tasks', 'nxt-lifevault'];
 
@@ -56,40 +53,58 @@ export default function Home() {
   return (
     <>
       <Seo
-        title="NXT RADIUS – ISP Billing & RADIUS Software, HR, Payroll, Inventory & Custom Software"
-        description="NXT RADIUS builds ready-to-deploy software: ISP billing & RADIUS for MikroTik and Cisco, WiFi hotspot, ISP sales CRM, payroll & HRMS, inventory ERP, task management, e-commerce and custom development."
-        keywords="ISP billing software, RADIUS software, MikroTik RADIUS, Cisco PPPoE, WiFi hotspot software, payroll software, inventory software, custom software development India"
+        title="NXT RADIUS – ISP Billing & RADIUS Software, ERP, HR, Payroll & Custom Software"
+        description="NXT RADIUS builds ready-to-deploy software: ISP billing & RADIUS for MikroTik and Cisco, WiFi hotspot, ISP CRM, payroll & HRMS, inventory ERP, task management, e-commerce, custom software and ERP development."
+        keywords="ISP billing software, RADIUS software, MikroTik RADIUS, Cisco PPPoE, WiFi hotspot software, payroll software, ERP development, custom software development India"
         path="/"
         jsonLd={[organizationLd, { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url }]}
       />
-      <HeroSlider />
+      <h1 className="visually-hidden">NXT RADIUS – ISP billing & RADIUS software, ERP, HR & payroll products and custom software development</h1>
+      <div className="hero-variant v-slider"><HeroSlider /></div>
+      <div className="hero-variant v-centered"><HeroCentered /></div>
+      <div className="hero-variant v-dark"><HeroDark /></div>
 
-      {/* Trusted technology strip */}
-      <section className="section-sm" style={{ paddingTop: 44, paddingBottom: 44, borderBottom: '1px solid var(--line)' }}>
+      {/* Integrations marquee */}
+      <section style={{ padding: '30px 0', borderBottom: '1px solid var(--line)', background: 'var(--bg)' }}>
         <div className="container">
-          <p className="text-center text-muted-2 fw-bold mb-4" style={{ fontSize: '.82rem', letterSpacing: '.14em', textTransform: 'uppercase' }}>
-            Works with the platforms your business already runs on
-          </p>
-          <div className="logo-strip">
-            {['MikroTik RouterOS', 'Cisco IOS-XE', 'Razorpay', 'Tally', 'PostgreSQL', '.NET', 'React', 'SMS gateways'].map((t) => (
-              <span key={t}><Layers size={16} /> {t}</span>
-            ))}
+          <p className="text-center text-muted-2 fw-bold mb-3" style={{ fontSize: '.78rem', letterSpacing: '.14em', textTransform: 'uppercase' }}>Works with the platforms your business already runs on</p>
+          <div className="marquee" aria-label="Integrations">
+            <div className="marquee-track">
+              {[...integrations, ...integrations].map((t, i) => (
+                <span key={i} className="d-inline-flex align-items-center gap-2 fw-semibold" style={{ color: '#7d89a6', fontSize: '1.02rem', whiteSpace: 'nowrap' }} aria-hidden={i >= integrations.length}>
+                  <CheckCircle2 size={16} style={{ color: 'var(--blue)' }} /> {t}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="section-sm">
+      {/* Stats on photo */}
+      <PhotoSection image="earth-network" className="section-sm">
         <div className="container">
-          <div className="row g-4">
-            {[['9', 'ready-to-deploy products'], ['8', 'industries served'], ['2', 'NAS vendors automated – MikroTik & Cisco'], ['100%', 'customisable to your workflow']].map(([v, l], i) => (
-              <div key={l} className="col-6 col-lg-3 reveal" style={{ ['--d' as string]: `${i * 0.08}s` }}>
-                <div className="stat"><strong>{v}</strong><span>{l}</span></div>
+          <div className="row g-4 align-items-center">
+            <div className="col-lg-4 reveal">
+              <span className="eyebrow">NXT RADIUS in numbers</span>
+              <h2 className="mt-3 mb-2" style={{ fontSize: 'clamp(1.6rem,2.8vw,2.2rem)' }}>One technology partner for your whole business</h2>
+              <p className="text-muted-2 m-0">Network software, business software and custom development – from the same team.</p>
+            </div>
+            <div className="col-lg-8">
+              <div className="row g-3">
+                {[['9', 'ready-to-deploy products', 'Boxes'], ['10', 'development services', 'Sparkles'], ['8', 'industries served', 'Building2'], ['2', 'NAS vendors automated', 'Router']].map(([v, l, ic], i) => (
+                  <div key={l} className="col-6 col-md-3 reveal" style={{ ['--d' as string]: `${i * 0.08}s` }}>
+                    <div className="glass-card text-center" style={{ padding: 20 }}>
+                      <Icon name={ic} size={24} style={{ color: '#7fb1ff' }} />
+                      <strong className="d-block mt-2" style={{ fontFamily: 'var(--font-head)', fontSize: 'clamp(1.8rem,3vw,2.4rem)', color: '#fff', lineHeight: 1.1 }}>{v}</strong>
+                      <span style={{ fontSize: '.84rem', color: '#c4d0ee', fontWeight: 600 }}>{l}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
         </div>
-      </section>
+      </PhotoSection>
 
       {/* RADIUS spotlight */}
       <section className="section bg-soft" id="radius">
@@ -102,14 +117,14 @@ export default function Home() {
           <div className="row g-4">
             {radiusCards.map((c, i) => (
               <div key={c.title} className="col-md-6 col-xl-3 reveal" style={{ ['--d' as string]: `${i * 0.07}s` }}>
-                <div className="card-x hover card-pad d-flex flex-column" style={{ padding: 22 }}>
+                <div className="card-x hover d-flex flex-column" style={{ padding: 22 }}>
                   <div className="d-flex align-items-center gap-3 mb-3">
-                    <span className="icon-tile" style={{ background: c.color, width: 42, height: 42, borderRadius: 12 }}><c.icon size={20} /></span>
+                    <span className="icon-3d sm" style={{ ['--c' as string]: c.color }}><c.icon size={20} /></span>
                     <h3 className="h6 m-0" style={{ fontSize: '1.02rem' }}>{c.title}</h3>
                   </div>
                   <p className="text-muted-2" style={{ fontSize: '.9rem' }}>{c.text}</p>
                   <ul className="check-list mb-4" style={{ gap: 6 }}>
-                    {c.points.map((p) => <li key={p} style={{ fontSize: '.85rem' }}><span style={{ width: 6, height: 6, borderRadius: 3, background: '#ff7a1a', marginTop: 9, flex: 'none' }} /> {p}</li>)}
+                    {c.points.map((p) => <li key={p} style={{ fontSize: '.85rem' }}><span style={{ width: 6, height: 6, borderRadius: 3, background: 'var(--orange)', marginTop: 9, flex: 'none' }} /> {p}</li>)}
                   </ul>
                   <div className="mt-auto">{c.mock}</div>
                 </div>
@@ -117,7 +132,6 @@ export default function Home() {
             ))}
           </div>
 
-          {/* How it fits */}
           <div className="card-x mt-5 reveal" style={{ padding: 'clamp(20px,4vw,40px)' }}>
             <div className="text-center mb-4">
               <span className="eyebrow orange">How it fits into your network</span>
@@ -149,25 +163,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Featured products */}
+      {/* Products */}
       <section className="section" id="products">
         <div className="container">
-          <SectionHead eyebrow="Our products" title={<>Ready software for <span className="text-gradient">every department</span></>} text="Eight more products beyond RADIUS – each already built, each ready to be branded and customised for you." />
+          <SectionHead eyebrow="Our products" title={<>Ready software for <span className="text-gradient">every department</span></>} text="Eight more NXT products beyond RADIUS – each already built, each ready to be branded and customised for you." />
           <div className="row g-4">
             {others.map((p, i) => (
-              <div key={p.slug} className="col-md-6 col-xl-4"><ProductCard p={p} delay={(i % 3) * 0.07} /></div>
+              <div key={p.slug} className="col-md-6 col-xl-4 col-xxl-3"><ProductCard p={p} delay={(i % 4) * 0.06} /></div>
             ))}
-            <div className="col-md-6 col-xl-4">
-              <div className="dark-band h-100 d-flex flex-column reveal" style={{ borderRadius: 18, padding: 32 }}>
-                <span className="icon-tile mb-3" style={{ background: 'var(--orange)' }}><Code2 size={22} /></span>
-                <h3 className="h4" style={{ color: '#fff' }}>Custom software development</h3>
-                <p>Need a portal, an integration or a product of your own? Our team designs and builds it – or extends one of the products above.</p>
-                <ul className="check-list mb-4" style={{ color: '#dfe7ff' }}>
-                  {['Web apps & admin panels', 'Business automation', 'API & payment integrations', 'White-label versions'].map((t) => <li key={t} style={{ color: '#dfe7ff' }}><span style={{ width: 6, height: 6, borderRadius: 3, background: '#ff7a1a', marginTop: 9, flex: 'none' }} /> {t}</li>)}
-                </ul>
-                <Link to="/contact?product=custom-software&type=Customization" className="btn btn-orange mt-auto align-self-start">Discuss your idea <ArrowRight size={16} /></Link>
-              </div>
-            </div>
           </div>
           <div className="text-center mt-5">
             <Link to="/products" className="btn btn-light-outline btn-lg">Compare all products <ArrowRight size={18} /></Link>
@@ -175,18 +178,36 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Services */}
+      <section className="section bg-soft" id="services">
+        <div className="container">
+          <SectionHead eyebrow="Our services" tone="orange" title={<>Complete software <span className="text-gradient">development services</span></>} text="Custom software, ERP, web and mobile apps, ISP solutions and automation – designed, built and supported by one team." />
+          <div className="row g-4">
+            {services.slice(0, 8).map((s, i) => (
+              <div key={s.slug} className="col-sm-6 col-lg-4 col-xl-3"><ServiceCard s={s} delay={(i % 4) * 0.07} /></div>
+            ))}
+          </div>
+          <div className="text-center mt-5">
+            <Link to="/services" className="btn btn-primary btn-lg">View all services <ArrowRight size={18} /></Link>
+          </div>
+        </div>
+      </section>
+
       {/* Industries */}
-      <section className="section bg-soft">
+      <section className="section">
         <div className="container">
           <SectionHead eyebrow="Industry solutions" tone="violet" title="Built around the way your industry works" text="Pick your industry to see the products and workflows that fit it." />
           <div className="row g-3">
             {solutions.map((s, i) => (
               <div key={s.slug} className="col-sm-6 col-lg-3 reveal" style={{ ['--d' as string]: `${(i % 4) * 0.06}s` }}>
-                <Link to={`/solutions#${s.slug}`} className="card-x hover d-block text-reset" style={{ padding: 22 }}>
-                  <span className="icon-soft mb-3"><Icon name={s.icon} size={22} /></span>
-                  <h3 className="h6" style={{ fontSize: '1rem' }}>{s.title}</h3>
-                  <p className="text-muted-2 mb-2 clamp-3" style={{ fontSize: '.86rem' }}>{s.text}</p>
-                  <span className="link-arrow" style={{ fontSize: '.86rem', color: 'var(--blue)' }}>See solution <ArrowRight size={15} /></span>
+                <Link to={`/solutions#${s.slug}`} className="ind-tile">
+                  <img src={photo(s.photo, true)} alt="" loading="lazy" width={800} height={500} />
+                  <div className="in">
+                    <span className="icon-3d sm" style={{ ['--c' as string]: 'var(--blue)' }}><Icon name={s.icon} size={20} /></span>
+                    <h3>{s.title}</h3>
+                    <p className="clamp-3">{s.text}</p>
+                    <span className="go">See solution <ArrowRight size={15} /></span>
+                  </div>
                 </Link>
               </div>
             ))}
@@ -195,25 +216,23 @@ export default function Home() {
       </section>
 
       {/* Screenshot showcase */}
-      <section className="section">
+      <section className="section bg-soft">
         <div className="container">
           <SectionHead eyebrow="Inside the software" title="Real screens from our products" text="These are the actual applications – not illustrations. Open any product to see more screenshots and its demo video." />
           <div className="filter-bar justify-content-center mb-4 reveal" role="tablist" aria-label="Product screenshots">
             {showcase.map((s) => {
               const p = products.find((x) => x.slug === s)!;
-              return (
-                <button key={s} type="button" role="tab" aria-selected={tab === s} className={tab === s ? 'on' : ''} onClick={() => setTab(s)}>{p.shortName}</button>
-              );
+              return <button key={s} type="button" role="tab" aria-selected={tab === s} className={tab === s ? 'on' : ''} onClick={() => setTab(s)}>{p.shortName}</button>;
             })}
           </div>
           <div className="row g-4 align-items-center">
-            <div className="col-lg-8 reveal" role="tabpanel" key={tab}>
+            <div className="col-lg-8" role="tabpanel" key={tab}>
               <div style={{ animation: 'fadein .5s ease' }}>
                 <BrowserFrame src={productImage(active.slug, active.screenshots[0].file)} alt={`${active.shortName} – ${active.screenshots[0].caption}`} url={active.shortName} />
               </div>
             </div>
-            <div className="col-lg-4 reveal">
-              <span className="icon-tile mb-3" style={{ background: active.accent }}><Icon name={active.icon} size={22} /></span>
+            <div className="col-lg-4">
+              <span className="icon-3d mb-3" style={{ ['--c' as string]: active.accent }}><Icon name={active.icon} size={24} /></span>
               <h3 className="h4">{active.shortName}</h3>
               <p className="text-muted-2">{active.tagline}</p>
               <CheckList items={active.highlights.slice(0, 3)} />
@@ -226,101 +245,93 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Why choose us + benefits */}
-      <section className="section bg-soft">
+      {/* Why NXT */}
+      <section className="section">
         <div className="container">
-          <div className="row g-5 align-items-start">
-            <div className="col-lg-5">
-              <SectionHead left eyebrow="Why NXT RADIUS" title="A software partner that ships, then stays" text="We build products we can show you working today, deploy them on infrastructure you control and support them directly." />
+          <div className="row g-5 align-items-center">
+            <div className="col-lg-6 reveal">
+              <div className="collage">
+                <div className="ph p1"><img src={photo('team-meeting', true)} alt="Team planning a software project" loading="lazy" /></div>
+                <div className="ph p2"><img src={photo('analytics', true)} alt="Analytics dashboard on a laptop" loading="lazy" /></div>
+                <div className="ph p3"><img src={photo('high-five', true)} alt="Happy client after go-live" loading="lazy" /></div>
+                <div className="badge-float b1"><span className="icon-3d sm" style={{ ['--c' as string]: 'var(--orange)' }}><Award size={20} /></span><div><strong>9</strong><span>ready products</span></div></div>
+                <div className="badge-float b2"><span className="icon-3d sm" style={{ ['--c' as string]: '#059669' }}><Clock size={20} /></span><div><strong>24 h</strong><span>reply to enquiries</span></div></div>
+              </div>
+            </div>
+            <div className="col-lg-6">
+              <SectionHead left eyebrow="Why NXT RADIUS" title={<>A software partner that <span className="text-gradient">ships, then stays</span></>} text="We build products we can show you working today, deploy them on infrastructure you control and support them directly." />
               <div className="row g-3">
-                {benefits.map((b) => (
-                  <div key={b.title} className="col-6 reveal">
-                    <div className="card-x" style={{ padding: 18 }}>
-                      <b.icon size={22} style={{ color: 'var(--orange)' }} />
-                      <h3 className="h6 mt-2 mb-1">{b.title}</h3>
-                      <p className="text-muted-2 m-0" style={{ fontSize: '.84rem' }}>{b.text}</p>
+                {why.map((w, i) => (
+                  <div key={w.title} className="col-sm-6 reveal" style={{ ['--d' as string]: `${(i % 2) * 0.08}s` }}>
+                    <div className="d-flex gap-3 hover-lift">
+                      <span className="icon-3d sm" style={{ ['--c' as string]: w.c }}><Icon name={w.icon} size={20} /></span>
+                      <div>
+                        <h3 className="h6 mb-1">{w.title}</h3>
+                        <p className="text-muted-2 m-0" style={{ fontSize: '.88rem' }}>{w.text}</p>
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
-            <div className="col-lg-7">
-              <div className="row g-3">
-                {why.map((w, i) => (
-                  <div key={w.title} className="col-sm-6 reveal" style={{ ['--d' as string]: `${(i % 2) * 0.08}s` }}>
-                    <div className="card-x hover card-pad">
-                      <span className="icon-soft mb-3"><w.icon size={22} /></span>
-                      <h3 className="h5">{w.title}</h3>
-                      <p className="text-muted-2 m-0" style={{ fontSize: '.93rem' }}>{w.text}</p>
-                    </div>
-                  </div>
-                ))}
+              <div className="d-flex flex-wrap gap-3 mt-4 pt-2">
+                {[[Workflow, 'Automation'], [Gauge, 'Productivity'], [Wallet, 'Cost savings'], [BarChart3, 'Visibility']].map(([I, t]) => {
+                  const C = I as typeof Users;
+                  return <span key={t as string} className="chip blue" style={{ padding: '8px 14px', fontSize: '.84rem' }}><C size={15} /> {t as string}</span>;
+                })}
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* Process */}
+      <section className="section bg-soft">
+        <div className="container">
+          <SectionHead eyebrow="How we work" title={<>From idea <span className="text-gradient">to launch</span></>} text="Planning, design, development, testing, deployment and support – a clear process with something you can click every week." />
+          <ProcessSteps steps={process} />
+        </div>
+      </section>
+
       {/* Technology expertise */}
-      <section className="section">
+      <PhotoSection image="server-rack" className="section">
         <div className="container">
           <SectionHead eyebrow="Technology expertise" title="Enterprise technology, used where it fits" text="The same proven stack runs through all our products – so every system is secure, fast and maintainable." />
           <div className="row g-4">
             {techGroups.map((g, i) => (
-              <div key={g.title} className="col-md-6 col-lg-4 reveal" style={{ ['--d' as string]: `${(i % 3) * 0.07}s` }}>
-                <div className="card-x card-pad">
+              <div key={g.title} className="col-md-6 col-xl-4 reveal" style={{ ['--d' as string]: `${(i % 3) * 0.07}s` }}>
+                <div className="glass-card">
                   <div className="d-flex align-items-center gap-3 mb-3">
-                    <span className="icon-soft"><g.icon size={22} /></span>
+                    <span className="icon-3d sm" style={{ ['--c' as string]: g.c }}><Icon name={g.icon} size={20} /></span>
                     <h3 className="h5 m-0">{g.title}</h3>
                   </div>
-                  <div className="d-flex flex-wrap gap-2">
-                    {g.items.map((t) => <span key={t} className="chip">{t}</span>)}
-                  </div>
+                  <div className="d-flex flex-wrap gap-2">{g.items.map((t) => <span key={t} className="chip">{t}</span>)}</div>
                 </div>
               </div>
             ))}
           </div>
         </div>
-      </section>
+      </PhotoSection>
 
       {/* Custom development */}
-      <section className="section bg-soft" id="custom">
+      <section className="section" id="custom">
         <div className="container">
           <div className="row g-5 align-items-center">
-            <div className="col-lg-5 reveal">
-              <span className="eyebrow orange">Custom software development</span>
+            <div className="col-lg-6 order-lg-2 reveal">
+              <div className="img-frame" style={{ aspectRatio: '4 / 3' }}>
+                <img src={photo('code-desk')} alt="Developer workspace" loading="lazy" />
+                <div className="tag"><span className="icon-3d sm" style={{ ['--c' as string]: 'var(--blue)' }}><Code2 size={18} /></span> Custom software & ERP</div>
+              </div>
+            </div>
+            <div className="col-lg-6 reveal">
+              <span className="eyebrow orange">Custom software & ERP development</span>
               <h2 className="mt-3" style={{ fontSize: 'clamp(1.8rem,3.2vw,2.6rem)' }}>Need something that doesn’t exist yet? We build it.</h2>
               <p className="text-muted-2" style={{ fontSize: '1.05rem' }}>
-                Web applications, portals, mobile-ready PWAs, integrations and business automation – designed around your process and delivered by the same team that built the products above.
+                ERP systems, portals, mobile apps, integrations and business automation – designed around your process and delivered by the same team that built the products above.
               </p>
-              <CheckList items={['Web apps, admin panels and customer portals', 'Integrations: payment, SMS, email, Tally, routers', 'Automation of manual Excel-based processes', 'Extensions and white-label versions of our products']} />
-              <Link to="/contact?product=custom-software&type=Customization" className="btn btn-primary btn-lg mt-4">Discuss your project <ArrowRight size={18} /></Link>
-            </div>
-            <div className="col-lg-7">
-              <div className="row g-3">
-                {[
-                  [PenTool, '1. Discover', 'We map your workflow, users and reports in a short discovery session.'],
-                  [Layers, '2. Design', 'Screens and data model are agreed before a line of code is written.'],
-                  [Code2, '3. Build', 'Weekly progress you can click through on a staging link.'],
-                  [TestTube2, '4. Test', 'Automated tests and user acceptance with your team.'],
-                  [Rocket, '5. Deploy', 'Go-live on your server or cloud, with data migration.'],
-                  [LifeBuoy, '6. Support', 'Training, fixes and enhancements after launch.'],
-                ].map(([I, t, d], i) => {
-                  const C = I as typeof Users;
-                  return (
-                    <div key={t as string} className="col-sm-6 reveal" style={{ ['--d' as string]: `${(i % 2) * 0.08}s` }}>
-                      <div className="card-x" style={{ padding: 20 }}>
-                        <div className="d-flex gap-3">
-                          <span className="icon-soft"><C size={20} /></span>
-                          <div>
-                            <h3 className="h6 mb-1">{t as string}</h3>
-                            <p className="text-muted-2 m-0" style={{ fontSize: '.88rem' }}>{d as string}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+              <CheckList items={['ERP: purchase, inventory, sales, HR and approvals', 'Web apps, admin panels and customer portals', 'Integrations: payments, SMS, email, Tally, routers', 'Extensions and white-label versions of our products']} />
+              <div className="d-flex flex-wrap gap-2 mt-4">
+                <Link to="/contact?product=custom-software&type=Customization" className="btn btn-primary btn-lg">Discuss your project <ArrowRight size={18} /></Link>
+                <Link to="/services" className="btn btn-light-outline btn-lg"><Rocket size={18} /> Our services</Link>
               </div>
             </div>
           </div>
@@ -336,9 +347,12 @@ export default function Home() {
             <div className="col-lg-5 reveal">
               <span className="eyebrow">Talk to us</span>
               <h2 className="mt-3" style={{ fontSize: 'clamp(1.8rem,3.2vw,2.5rem)' }}>Tell us what you need – we’ll reply within one business day</h2>
-              <p className="text-muted-2">Ask for a demo, pricing, customisation or anything else. Your message goes straight to our team’s inbox.</p>
+              <p className="text-muted-2">Ask for a demo, pricing, customisation or anything else. Your message goes straight to our team.</p>
               <CheckList items={['Free live demo of any product', 'Clear pricing for licence, set-up and support', 'Honest advice on what fits your business']} />
-              <p className="mt-4 mb-0 text-muted-2" style={{ fontSize: '.92rem' }}>Prefer email? <a href={`mailto:${site.email}`}>{site.email}</a></p>
+              <div className="img-frame mt-4 d-none d-lg-block" style={{ aspectRatio: '16 / 10' }}>
+                <img src={photo('handshake', true)} alt="Business handshake" loading="lazy" />
+                <div className="tag"><span className="icon-3d sm" style={{ ['--c' as string]: '#059669' }}><Lock size={18} /></span> Your details stay private</div>
+              </div>
             </div>
             <div className="col-lg-7 reveal"><EnquiryForm id="home-enquiry" compact /></div>
           </div>

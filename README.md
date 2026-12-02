@@ -1,19 +1,53 @@
-# NXT RADIUS – Company & Product Website
+# NXT RADIUS – Company & Product Website + Admin Panel
 
-Website for **NXT RADIUS (Network eXcellence & Technology)** at https://nxtradius.com.
-It presents nine ready products with their own landing pages, real screenshots, demo videos, industry solutions and enquiry forms. Every enquiry is emailed to **ssharma7650@gmail.com** through Gmail SMTP. There is no database.
+Website for **NXT RADIUS (Network eXcellence & Technology)** at https://nxtradius.com with nine NXT products, services, industry solutions, demo videos, enquiry forms and an **admin panel** to manage enquiries and change the website's theme and layout.
 
 | Part | Technology | Folder |
 |---|---|---|
-| Website | React 19 + Vite + TypeScript + Bootstrap 5 + React Router + Lucide icons, prerendered to static HTML | `frontend/` |
-| Enquiry API + web server | ASP.NET Core 10 (minimal API), MailKit SMTP, built-in rate limiter | `server/NxtRadius.Web/` |
-| Tests | xUnit + WebApplicationFactory (15 tests) | `server/NxtRadius.Web.Tests/` |
-| Media and video tools | Python (Pillow) image pipeline, Playwright + ffmpeg video renderer | `tools/` |
+| Website + admin panel | React 19 + Vite + TypeScript + Bootstrap 5, prerendered to static HTML | `frontend/` |
+| Server | ASP.NET Core 10, EF Core + PostgreSQL, MailKit (Gmail SMTP) | `server/NxtRadius.Web/` |
+| Tests | xUnit (21 tests, use a throw-away PostgreSQL database) | `server/NxtRadius.Web.Tests/` |
+| Media / video tools | Pillow image pipeline, Playwright + ffmpeg video renderer | `tools/` |
+
+## Run everything with one click
+
+Requirements: **.NET 10 SDK**, **Node.js 20+**, **PostgreSQL** running on `localhost:5432`.
+
+- **Visual Studio:** open `server/NxtRadius.sln`, press **F5**. The first build runs `npm install` automatically; the server starts the React dev server and the browser opens the website.
+- **Command line:**
+
+  ```bash
+  dotnet run --project server/NxtRadius.Web
+  ```
+
+  Open http://localhost:5080 (it forwards to the live-reloading site on http://localhost:5173).
+
+On start-up the server **creates the database `nxtradiusportal` if it does not exist, applies all migrations and seeds the admin user and default theme** – nothing to run by hand.
+
+Connection string (`server/NxtRadius.Web/appsettings.json` → `ConnectionStrings:Default`):
+`Host=localhost;Port=5432;Database=nxtradiusportal;Username=postgres;Password=root@123;...`
+
+The profile **"NxtRadius.Web (built site only)"** serves the production build from `frontend/dist` instead of the dev server (run `npm run build` in `frontend` first).
+
+## Admin panel – http://localhost:5080/admin
+
+| | |
+|---|---|
+| Username | `ssharma7650@gmail.com` (typing `ssharma7650@gmail` also works) |
+| Password | `Admin@nxtradius` – **change it after the first login** (Admin → Account) |
+
+- **Dashboard** – totals, new, today, last 7 days, chart, by type/product, latest enquiries.
+- **Enquiries** – every form submission is stored in PostgreSQL: search, filter by status (New/Contacted/Qualified/Closed/Spam), notes, reply by email, delete, CSV export.
+- **Theme & layout** – colour presets or custom colours, fonts, corner radius, and layouts: home hero (auto slider / centered / dark photo), header (light / glass / dark), page width (full / wide / boxed), footer (dark / gradient / light), cards, buttons, background photos and animations on/off. Live preview for desktop and mobile; **Save** publishes instantly.
+- **Company & banner** – company name, tagline, optional public phone / business email / address (nothing is shown when empty), social links, announcement banner.
+- **Account** – change password.
+
+The seed credentials come from `Admin:Username` / `Admin:Password` and are used only when the database has no admin yet.
 
 ## Pages
 
-`/` home (auto-sliding RADIUS hero) · `/products` (search, category filter, comparison) · `/products/<slug>` × 9 ·
-`/solutions` · `/about` · `/contact` · `/privacy` · 404 page.
+`/` home (hero layout chosen in admin) · `/products` (search, category filter, comparison) · `/products/<slug>` × 9 · `/services` ·
+`/solutions` · `/about` · `/contact` · `/privacy` · 404 page · `/admin` (admin panel, not indexed).
 
 Products (all under the NXT brand): `nxt-radius`, `nxt-hotspot`, `nxt-isp-crm`, `nxt-payroll`, `nxt-hr`, `nxt-inventory`, `nxt-tasks`, `nxt-commerce`, `nxt-lifevault`.
 
@@ -54,31 +88,7 @@ User Secrets JSON (Visual Studio):
 
 3. Check: open `/api/health` – it must show `"smtpConfigured": true`. Then send a test enquiry from the Contact page.
 
-## Local development
-
-Requirements: **Node.js 20+**, **.NET 10 SDK** (Visual Studio 2026 or `dotnet` CLI).
-
-1. Build the website once (the .NET server then serves it automatically from `frontend/dist`):
-
-   ```bash
-   cd frontend && npm install && npm run build
-   ```
-
-2. Set the Gmail App Password (see above), then start the server – in Visual Studio press **F5** on `NxtRadius.Web`, or:
-
-   ```bash
-   dotnet run --project server/NxtRadius.Web
-   ```
-
-   Open http://localhost:5080 – website and enquiry forms both work.
-
-3. Optional, for live editing of pages with hot reload (http://localhost:5173, `/api` is proxied to the server on 5080):
-
-   ```bash
-   cd frontend && npm run dev
-   ```
-
-Run the backend tests:
+## Tests
 
 ```bash
 dotnet test server/NxtRadius.sln
@@ -88,13 +98,14 @@ dotnet test server/NxtRadius.sln
 
 The published folder is a single ASP.NET Core application that serves both the prerendered website (from `wwwroot`) and the enquiry API.
 
-1. Build (on any machine with Node.js and the .NET 10 SDK):
+1. Build (on any machine with Node.js and the .NET 10 SDK) – `dotnet publish` also builds the website into `wwwroot`:
 
    ```powershell
    .\publish.ps1
    ```
 
    (Linux/macOS: `./publish.sh`). Output: `publish/`.
+   Make sure PostgreSQL is reachable from the server and the connection string is right (set `ConnectionStrings__Default` as an environment variable on the server if it differs).
 2. On the server install the **ASP.NET Core 10 Hosting Bundle** (Plesk: *Hosting Settings → ASP.NET Core* or the Windows Server installer) and restart IIS.
 3. Upload the contents of `publish/` to the site root (e.g. `httpdocs`). The included `web.config` runs the app in-process and keeps the existing `tempDirectory` setting.
 4. Set `Smtp__Username` and `Smtp__Password` on the server as described in **Gmail App Password – where to put it** – never in a committed file.
@@ -128,7 +139,7 @@ If the frontend is hosted separately, build it with `VITE_API_BASE=https://api-h
 - Spam protection: hidden honeypot field, minimum fill time, per-IP rate limit (HTTP 429), 32 KB request limit. Bots receive a normal response but nothing is sent.
 - Line breaks and control characters are stripped from single-line fields (no email header injection); all user text is HTML-encoded in the emails.
 - Owner email subject: `[Enquiry type] Product – Name (Company)`, with Reply-To set to the visitor. The visitor gets a branded acknowledgement (best effort – its failure never loses the enquiry).
-- SMTP failure → HTTP 502 with a friendly message; missing configuration → HTTP 503. Nothing is stored.
+- Every enquiry is saved in PostgreSQL first, then emailed (when SMTP is configured). If email fails the enquiry is still safe in the admin panel; only when both fail does the visitor get an error (502/503).
 - SMTP credentials exist only on the server; `/api/health` reports only whether they are set. Security headers (CSP, nosniff, frame options, referrer policy) are added to every response.
 
 ## SEO

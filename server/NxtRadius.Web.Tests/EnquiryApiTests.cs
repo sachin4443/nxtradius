@@ -22,6 +22,9 @@ public sealed class FakeMailSender : IMailSender
 
 public sealed class Factory : WebApplicationFactory<Program>
 {
+    /// <summary>Local PostgreSQL used by the tests (override with NXT_TEST_PG). A unique database is created per factory and dropped afterwards.</summary>
+    public static readonly string Pg = Environment.GetEnvironmentVariable("NXT_TEST_PG") ?? "Host=localhost;Port=5432;Username=postgres;Password=root@123";
+    public string DbName { get; } = "nxt_test_" + Guid.NewGuid().ToString("N")[..12];
     public FakeMailSender Mail { get; } = new();
     public string WebRoot { get; } = Path.Combine(Path.GetTempPath(), "nxt-wwwroot-" + Guid.NewGuid().ToString("N"));
     public Dictionary<string, string?> Settings { get; } = new()
@@ -30,15 +33,32 @@ public sealed class Factory : WebApplicationFactory<Program>
         ["Smtp:Password"] = "test-app-password",
         ["Enquiry:Recipient"] = "owner@example.com",
         ["Enquiry:RateLimitPermits"] = "5",
+        ["Admin:Username"] = "admin@example.com",
+        ["Admin:Password"] = "Admin@test1",
     };
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        try
+        {
+            Npgsql.NpgsqlConnection.ClearAllPools();
+            using var c = new Npgsql.NpgsqlConnection(Pg + ";Database=postgres");
+            c.Open();
+            using var cmd = new Npgsql.NpgsqlCommand($"DROP DATABASE IF EXISTS \"{DbName}\" WITH (FORCE)", c);
+            cmd.ExecuteNonQuery();
+        }
+        catch { /* best effort */ }
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         Directory.CreateDirectory(Path.Combine(WebRoot, "products", "nxt-radius"));
         File.WriteAllText(Path.Combine(WebRoot, "index.html"), "<html>home</html>");
         File.WriteAllText(Path.Combine(WebRoot, "404.html"), "<html>not found page</html>");
-        File.WriteAllText(Path.Combine(WebRoot, "products", "nxt-radius", "index.html"), "<html>radius page</html>");
+        File.WriteAllText(Path.Combine(WebRoot, "products", "nxt-radius", "index.html"), "<!doctype html><html lang=\"en\"><head><!--site-config--></head><body>radius page</body></html>");
         builder.UseWebRoot(WebRoot);
+        if (!Settings.ContainsKey("ConnectionStrings:Default")) Settings["ConnectionStrings:Default"] = $"{Pg};Database={DbName}";
         foreach (var kv in Settings) builder.UseSetting(kv.Key, kv.Value);
         builder.ConfigureServices(s => { s.RemoveAll<IMailSender>(); s.AddSingleton<IMailSender>(Mail); });
     }
@@ -125,22 +145,47 @@ public class EnquiryApiTests
     }
 
     [Fact]
-    public async Task Smtp_failure_returns_502()
+    public async Task Smtp_failure_keeps_the_enquiry_in_the_database()
     {
         using var f = new Factory();
         f.Mail.Fail = true;
-        var res = await f.CreateClient().PostAsJsonAsync("/api/enquiry", Valid());
-        Assert.Equal(HttpStatusCode.BadGateway, res.StatusCode);
+        var c = f.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await c.PostAsJsonAsync("/api/enquiry", Valid(name: "Smtp Down"))).StatusCode);
+        await AdminTests.Login(c);
+        var body = await c.GetStringAsync("/api/admin/enquiries?q=smtp");
+        Assert.Contains("Smtp Down", body);
+        Assert.Contains("\"emailSent\":false", body);
     }
 
     [Fact]
-    public async Task Missing_smtp_password_returns_503()
+    public async Task Smtp_failure_without_database_returns_502()
+    {
+        using var f = new Factory();
+        f.Mail.Fail = true;
+        f.Settings["ConnectionStrings:Default"] = "Host=127.0.0.1;Port=1;Database=x;Username=x;Password=x;Timeout=1";
+        Assert.Equal(HttpStatusCode.BadGateway, (await f.CreateClient().PostAsJsonAsync("/api/enquiry", Valid())).StatusCode);
+    }
+
+    [Fact]
+    public async Task Without_smtp_the_enquiry_is_still_stored()
     {
         using var f = new Factory();
         f.Settings["Smtp:Password"] = "";
+        var c = f.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await c.PostAsJsonAsync("/api/enquiry", Valid(name: "Stored Only"))).StatusCode);
+        Assert.Empty(f.Mail.Sent);
+        await AdminTests.Login(c);
+        Assert.Contains("Stored Only", await c.GetStringAsync("/api/admin/enquiries?q=stored"));
+    }
+
+    [Fact]
+    public async Task Without_database_and_smtp_returns_503()
+    {
+        using var f = new Factory();
+        f.Settings["Smtp:Password"] = "";
+        f.Settings["ConnectionStrings:Default"] = "Host=127.0.0.1;Port=1;Database=x;Username=x;Password=x;Timeout=1";
         var res = await f.CreateClient().PostAsJsonAsync("/api/enquiry", Valid());
         Assert.Equal(HttpStatusCode.ServiceUnavailable, res.StatusCode);
-        Assert.Empty(f.Mail.Sent);
     }
 
     [Fact]
@@ -166,5 +211,88 @@ public class EnquiryApiTests
         var traversal = await c.GetAsync("/..%2f..%2fetc/passwd");
         Assert.Equal(HttpStatusCode.NotFound, traversal.StatusCode);
         Assert.True(missing.Headers.Contains("Content-Security-Policy"));
+    }
+}
+
+public class AdminTests
+{
+    public static async Task Login(HttpClient c, string user = "admin@example.com", string pass = "Admin@test1")
+    {
+        var r = await c.PostAsJsonAsync("/api/admin/login", new { username = user, password = pass });
+        r.EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Database_is_created_and_admin_is_seeded()
+    {
+        using var f = new Factory();
+        var c = f.CreateClient();
+        Assert.Contains("\"database\":true", await c.GetStringAsync("/api/health"));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.GetAsync("/api/admin/stats")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.PostAsJsonAsync("/api/admin/login", new { username = "admin@example.com", password = "wrong" })).StatusCode);
+        await Login(c);
+        Assert.Contains("admin@example.com", await c.GetStringAsync("/api/admin/me"));
+    }
+
+    [Fact]
+    public async Task Enquiries_are_listed_updated_exported_and_deleted()
+    {
+        using var f = new Factory();
+        var c = f.CreateClient();
+        await c.PostAsJsonAsync("/api/enquiry", new { name = "List Me", company = "Co", email = "l@example.com", mobile = "9810012345", product = "nxt-hr", productName = "NXT HR", enquiryType = "General Enquiry", message = "=cmd please call me back", website = "", elapsedMs = 6000, page = "/" });
+        await Login(c);
+        var list = await c.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/admin/enquiries");
+        var item = list.GetProperty("items")[0];
+        var id = item.GetProperty("id").GetInt64();
+        Assert.True(item.GetProperty("emailSent").GetBoolean());
+        var patch = await c.PatchAsJsonAsync($"/api/admin/enquiries/{id}", new { status = "Contacted", adminNote = "Called" });
+        Assert.Contains("Contacted", await patch.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.BadRequest, (await c.PatchAsJsonAsync($"/api/admin/enquiries/{id}", new { status = "Hacked" })).StatusCode);
+        var csv = await c.GetStringAsync("/api/admin/enquiries/export.csv");
+        Assert.Contains("\"'=cmd please call me back\"", csv); // formula injection neutralised
+        Assert.Contains("1", await c.GetStringAsync("/api/admin/stats"));
+        Assert.Equal(HttpStatusCode.NoContent, (await c.DeleteAsync($"/api/admin/enquiries/{id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Settings_are_sanitised_and_injected_into_pages()
+    {
+        using var f = new Factory();
+        var c = f.CreateClient();
+        await Login(c);
+        var res = await c.PutAsJsonAsync("/api/admin/settings", new
+        {
+            theme = new { preset = "custom", primary = "#123456", secondary = "red;}</style><script>", accent = "#ff7a1a", dark = "#0a1633", background = "#ffffff", softBackground = "#f5f7fc", headingFont = "Comic Sans", bodyFont = "Inter", radius = 99 },
+            layout = new { container = "boxed", header = "dark", hero = "centered", footer = "light", cards = "flat", buttons = "pill", sectionImages = false, animations = true },
+            company = new { name = "NXT RADIUS", tagline = "t", publicEmail = "bad email", publicPhone = "+91 1", address = "", linkedIn = "javascript:alert(1)", facebook = "https://facebook.com/nxt", instagram = "", youTube = "", x = "" },
+            announcement = new { enabled = true, text = "Hello", link = "//evil.com" },
+        });
+        var body = await res.Content.ReadAsStringAsync();
+        Assert.Contains("\"primary\":\"#123456\"", body);
+        Assert.Contains("\"secondary\":\"#6c4cf5\"", body);   // invalid colour -> default
+        Assert.Contains("\"headingFont\":\"Sora\"", body);    // unknown font -> default
+        Assert.Contains("\"radius\":28", body);
+        Assert.Contains("\"linkedIn\":\"\"", body);
+        Assert.Contains("\"publicEmail\":\"\"", body);
+        Assert.Contains("\"link\":\"\"", body);
+        var html = await c.GetStringAsync("/products/nxt-radius");
+        Assert.Contains("data-container=\"boxed\"", html);
+        Assert.Contains("data-hero=\"centered\"", html);
+        Assert.Contains("--blue:#123456", html);
+        Assert.DoesNotContain("<script>", html.Replace("<script type=\"application/json\" id=\"site-config\">", ""));
+        Assert.Contains("\"publicPhone\":\"+91 1\"", await c.GetStringAsync("/api/site-settings"));
+    }
+
+    [Fact]
+    public async Task Password_can_be_changed()
+    {
+        using var f = new Factory();
+        var c = f.CreateClient();
+        await Login(c);
+        Assert.Equal(HttpStatusCode.BadRequest, (await c.PostAsJsonAsync("/api/admin/password", new { current = "wrong", next = "NewPass123" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await c.PostAsJsonAsync("/api/admin/password", new { current = "Admin@test1", next = "short" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await c.PostAsJsonAsync("/api/admin/password", new { current = "Admin@test1", next = "NewPass123" })).StatusCode);
+        await c.PostAsync("/api/admin/logout", null);
+        await Login(c, pass: "NewPass123");
     }
 }

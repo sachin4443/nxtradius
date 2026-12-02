@@ -26,6 +26,9 @@ for (const route of staticRoutes) {
   write(route, await page(route));
   console.log('  prerendered', route);
 }
+// Admin panel shell: empty root, rendered entirely in the browser
+fs.mkdirSync(path.join(dist, 'admin'), { recursive: true });
+fs.writeFileSync(path.join(dist, 'admin', 'index.html'), template.replace('<!--head-->', '<title>Admin | NXT RADIUS</title>\n    <meta name="robots" content="noindex,nofollow">').replace('<!--app-->', ''));
 // 404 page (served by the server for unknown URLs)
 fs.writeFileSync(path.join(dist, '404.html'), await page('/__not-found__'));
 
@@ -37,7 +40,7 @@ fs.writeFileSync(
     .map((r) => `  <url><loc>${SITE}${r === '/' ? '/' : r}</loc><lastmod>${today}</lastmod><priority>${prio(r)}</priority></url>`)
     .join('\n')}\n</urlset>\n`,
 );
-fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\n\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(
   path.join(dist, 'site.webmanifest'),
   JSON.stringify({ name: 'NXT RADIUS', short_name: 'NXT RADIUS', start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#1f5eff', icons: [{ src: '/favicon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/brand/mark-512.png', sizes: '512x512', type: 'image/png' }] }, null, 2),

@@ -63,6 +63,7 @@ export default function Products() {
         eyebrow={`${products.length} ready-to-deploy products`}
         title={<>Software products for <span className="text-gradient">real business operations</span></>}
         lead="Every product below is already built. Filter by category or search by feature, then watch the demo or ask us for a live walkthrough."
+        image="dashboard-laptop"
       >
         <div className="row g-3 mt-3 align-items-center">
           <div className="col-lg-5">

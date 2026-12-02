@@ -158,7 +158,7 @@ export function HeroSlider() {
             <div className="row align-items-center g-4 g-lg-5 w-100 mx-0">
               <div className="col-lg-6 copy px-0 pe-lg-4">
                 <span className="eyebrow">{s.eyebrow}</span>
-                {idx === 0 ? <h1>{s.title}</h1> : <h2 className="h1" style={{ lineHeight: 1.08, margin: '18px 0' }}>{s.title}</h2>}
+                <h2 className="h1" style={{ lineHeight: 1.08, margin: '18px 0' }}>{s.title}</h2>
                 <p className="lead">{s.lead}</p>
                 <ul className="hero-points">
                   {s.points.map((p) => (

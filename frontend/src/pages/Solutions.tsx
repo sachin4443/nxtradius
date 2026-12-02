@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, AlertCircle } from 'lucide-react';
 import { Seo, breadcrumbLd } from '../components/Seo';
-import { PageHero, CtaBand } from '../components/ui';
+import { PageHero, CtaBand, photo } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { solutions } from '../content/site';
 import { getProduct } from '../content/products';
@@ -20,9 +20,10 @@ export default function Solutions() {
         eyebrow="Solutions by industry"
         title={<>The right software for <span className="text-gradient">your industry</span></>}
         lead="Each industry has its own pressures. Here is how our products answer them – and where we customise."
+        image="office-floor"
       >
         <div className="d-flex flex-wrap gap-2 mt-4">
-          {solutions.map((s) => <a key={s.slug} href={`#${s.slug}`} className="chip" style={{ padding: '8px 14px', fontSize: '.84rem' }}>{s.title}</a>)}
+          {solutions.map((s) => <a key={s.slug} href={`#${s.slug}`} className="chip" style={{ padding: '8px 14px', fontSize: '.84rem', background: 'rgba(255,255,255,.1)', color: '#fff', borderColor: 'rgba(255,255,255,.2)' }}>{s.title}</a>)}
         </div>
       </PageHero>
 
@@ -31,7 +32,10 @@ export default function Solutions() {
           <div className="container">
             <div className="row g-5 align-items-start">
               <div className="col-lg-5 reveal">
-                <span className="icon-tile mb-3" style={{ background: 'var(--grad)', width: 56, height: 56 }}><Icon name={s.icon} size={26} /></span>
+                <div className="img-frame mb-4" style={{ aspectRatio: '16 / 9' }}>
+                  <img src={photo(s.photo, true)} alt={s.title} loading="lazy" />
+                  <div className="tag"><span className="icon-3d sm" style={{ ['--c' as string]: 'var(--blue)' }}><Icon name={s.icon} size={18} /></span> {s.title}</div>
+                </div>
                 <h2 style={{ fontSize: 'clamp(1.6rem,3vw,2.3rem)' }}>{s.title}</h2>
                 <p className="text-muted-2" style={{ fontSize: '1.05rem' }}>{s.text}</p>
                 <h3 className="h6 mt-4 mb-3 text-uppercase" style={{ letterSpacing: '.1em', color: 'var(--faint)' }}>Challenges we solve</h3>
@@ -47,7 +51,7 @@ export default function Solutions() {
                     return (
                       <div key={slug} className="col-12 reveal" style={{ ['--d' as string]: `${j * 0.07}s` }}>
                         <Link to={`/products/${slug}`} className="card-x hover d-flex gap-3 text-reset" style={{ padding: 22 }}>
-                          <span className="icon-tile" style={{ background: p.accent }}><Icon name={p.icon} size={22} /></span>
+                          <span className="icon-3d" style={{ ['--c' as string]: p.accent }}><Icon name={p.icon} size={22} /></span>
                           <div>
                             <h3 className="h5 mb-1">{p.name}</h3>
                             <p className="text-muted-2 mb-2" style={{ fontSize: '.92rem' }}>{p.summary}</p>

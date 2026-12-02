@@ -1,6 +1,6 @@
 import { Seo } from '../components/Seo';
 import { PageHero } from '../components/ui';
-import { site } from '../content/site';
+import { Link } from 'react-router-dom';
 
 export default function Privacy() {
   return (
@@ -14,9 +14,9 @@ export default function Privacy() {
           <h2 className="h4 mt-4">How we use it</h2>
           <p className="text-muted-2">Your enquiry is delivered by email to our sales team so we can reply, arrange a demo or send pricing. We send you one confirmation email. We do not sell or share your details with third parties and we do not add you to marketing lists without asking.</p>
           <h2 className="h4 mt-4">Storage</h2>
-          <p className="text-muted-2">This website does not keep a database of enquiries. Messages exist only in our email inbox. The website does not use advertising or tracking cookies.</p>
+          <p className="text-muted-2">Enquiries are stored securely in our own database and email inbox, accessible only to our team, so we can follow up. The website does not use advertising or tracking cookies.</p>
           <h2 className="h4 mt-4">Your choices</h2>
-          <p className="text-muted-2">To ask what we hold about you or to have your enquiry deleted, write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+          <p className="text-muted-2">To ask what we hold about you or to have your enquiry deleted, send a request through our <Link to="/contact?type=General%20Enquiry">contact form</Link>.</p>
         </div>
       </section>
     </>

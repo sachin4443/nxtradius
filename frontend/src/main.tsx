@@ -14,5 +14,5 @@ const app = (
 );
 
 // Prerendered pages contain markup -> hydrate; otherwise (dev server) render from scratch.
-if (container.hasChildNodes()) hydrateRoot(container, app);
+if (container.firstElementChild) hydrateRoot(container, app);
 else createRoot(container).render(app);

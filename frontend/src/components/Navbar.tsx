@@ -31,8 +31,10 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', esc);
   }, [mobile]);
 
+  const hoverAt = useRef(0);
   const openMega = () => {
     window.clearTimeout(closeTimer.current);
+    hoverAt.current = Date.now();
     setMega(true);
   };
   const closeMega = () => {
@@ -50,13 +52,13 @@ export function Navbar() {
             <ul className="nav-links">
               <li><NavLink to="/" end>Home</NavLink></li>
               <li onMouseEnter={openMega} onMouseLeave={closeMega}>
-                <button type="button" aria-expanded={mega} aria-controls="mega-products" onClick={() => setMega((v) => !v)}>
+                <button type="button" aria-expanded={mega} aria-controls="mega-products" onClick={() => setMega((v) => (Date.now() - hoverAt.current < 500 ? true : !v))}>
                   Products <ChevronDown size={16} />
                 </button>
                 <div id="mega-products" className={`mega${mega ? ' open' : ''}`}>
                   {products.map((p) => (
                     <Link key={p.slug} to={`/products/${p.slug}`}>
-                      <span className="icon-tile" style={{ background: p.accent, width: 38, height: 38, borderRadius: 11 }}>
+                      <span className="icon-3d" style={{ ['--c' as string]: p.accent }}>
                         <Icon name={p.icon} size={18} />
                       </span>
                       <span>
@@ -66,13 +68,14 @@ export function Navbar() {
                     </Link>
                   ))}
                   <div className="mega-foot">
-                    <span>Need something different? We also build custom software.</span>
+                    <span>Need something different? <Link to="/services" style={{ display: 'inline', padding: 0, color: 'var(--blue)', fontWeight: 700 }}>We build custom software & ERP.</Link></span>
                     <Link to="/products" className="link-arrow" style={{ padding: 0 }}>
                       All products <ArrowRight size={16} />
                     </Link>
                   </div>
                 </div>
               </li>
+              <li><NavLink to="/services">Services</NavLink></li>
               <li><NavLink to="/solutions">Solutions</NavLink></li>
               <li><NavLink to="/about">About</NavLink></li>
               <li><NavLink to="/contact">Contact</NavLink></li>
@@ -101,6 +104,7 @@ export function Navbar() {
               </Link>
             ))}
           </div>
+          <Link to="/services">Services <ChevronRight size={18} /></Link>
           <Link to="/solutions">Solutions <ChevronRight size={18} /></Link>
           <Link to="/about">About us <ChevronRight size={18} /></Link>
           <Link to="/contact">Contact <ChevronRight size={18} /></Link>

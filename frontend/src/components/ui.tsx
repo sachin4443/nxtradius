@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Plus, CheckCircle2 } from 'lucide-react';
+import { Icon } from './Icon';
+import type { Service } from '../content/services';
 import type { Faq } from '../content/types';
 
 export function BrowserFrame({ src, alt, url, eager }: { src: string; alt: string; url?: string; eager?: boolean }) {
@@ -79,9 +81,12 @@ export function CtaBand({ title, text, product }: { title?: string; text?: strin
   );
 }
 
-export function PageHero({ eyebrow, title, lead, crumbs, children }: { eyebrow?: string; title: ReactNode; lead?: ReactNode; crumbs?: { to: string; label: string }[]; children?: ReactNode }) {
+export const photo = (name: string, small = false) => `/media/photos/${name}${small ? '-sm' : ''}.webp`;
+
+export function PageHero({ eyebrow, title, lead, crumbs, children, image }: { eyebrow?: string; title: ReactNode; lead?: ReactNode; crumbs?: { to: string; label: string }[]; children?: ReactNode; image?: string }) {
   return (
-    <section className="page-hero">
+    <section className={`page-hero${image ? ' has-photo' : ''}`}>
+      {image && <div className="ph-bg" style={{ backgroundImage: `url(${photo(image)})` }} aria-hidden="true" />}
       <div className="container">
         {crumbs && (
           <nav className="crumbs" aria-label="Breadcrumb">
@@ -99,5 +104,49 @@ export function PageHero({ eyebrow, title, lead, crumbs, children }: { eyebrow?:
         {children}
       </div>
     </section>
+  );
+}
+
+/** Section with a background photo and a colour overlay (photos can be switched off in the admin panel). */
+export function PhotoSection({ image, tone = 'dark', className = '', id, children }: { image: string; tone?: 'dark' | 'light'; className?: string; id?: string; children: ReactNode }) {
+  return (
+    <section id={id} className={`photo-section ${tone} reveal-bg ${className}`}>
+      <div className="ph-bg" style={{ backgroundImage: `url(${photo(image)})` }} aria-hidden="true" />
+      <div className="ph-overlay" aria-hidden="true" />
+      {children}
+    </section>
+  );
+}
+
+export function ServiceCard({ s, delay = 0 }: { s: Service; delay?: number }) {
+  return (
+    <Link to={`/services#${s.slug}`} className="svc-card text-reset reveal" style={{ ['--d' as string]: `${delay}s` }}>
+      <div className="img">
+        <img src={photo(s.photo, true)} alt={s.title} loading="lazy" width={800} height={500} />
+        <span className="icon-3d" style={{ ['--c' as string]: s.color }}><Icon name={s.icon} size={24} /></span>
+      </div>
+      <div className="body">
+        <h3>{s.title}</h3>
+        <p className="mb-3">{s.short}</p>
+        <span className="link-arrow mt-auto" style={{ color: s.color, fontSize: '.88rem' }}>Learn more <ArrowRight size={15} /></span>
+      </div>
+    </Link>
+  );
+}
+
+export function ProcessSteps({ steps }: { steps: { icon: string; title: string; text: string }[] }) {
+  return (
+    <div className="process">
+      {steps.map((st, i) => (
+        <div key={st.title} className="process-step reveal" style={{ ['--d' as string]: `${(i % 4) * 0.08}s` }}>
+          <div className="bubble">
+            <span className="icon-3d" style={{ ['--c' as string]: ['#1f5eff', '#7c3aed', '#0891b2', '#ea580c', '#059669', '#db2777', '#4f46e5'][i % 7] }}><Icon name={st.icon} size={26} /></span>
+            <span className="num">{i + 1}</span>
+          </div>
+          <h3>{st.title}</h3>
+          <p>{st.text}</p>
+        </div>
+      ))}
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.StaticFiles;
+using NxtRadius.Web.Data;
 using Microsoft.Net.Http.Headers;
 
 namespace NxtRadius.Web.Infrastructure;
@@ -42,7 +43,13 @@ public static class StaticSite
                 return;
             }
             string? file = null;
-            if (!path.Contains("..") && !Path.HasExtension(path))
+            // Admin panel: client-side app shell
+            if (path.Equals("/admin", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/admin/", StringComparison.OrdinalIgnoreCase))
+            {
+                var shell = Path.Combine(root, "admin", "index.html");
+                if (File.Exists(shell)) file = shell;
+            }
+            if (file is null && !path.Contains("..") && !Path.HasExtension(path))
             {
                 var candidate = Path.GetFullPath(Path.Combine(root, path.TrimStart('/'), "index.html"));
                 if (candidate.StartsWith(Path.GetFullPath(root), StringComparison.Ordinal) && File.Exists(candidate)) file = candidate;
@@ -56,7 +63,8 @@ public static class StaticSite
             }
             ctx.Response.ContentType = "text/html; charset=utf-8";
             ctx.Response.Headers[HeaderNames.CacheControl] = "no-cache";
-            await ctx.Response.SendFileAsync(file);
+            var settings = await ctx.RequestServices.GetRequiredService<SettingsService>().GetAsync(ctx.RequestAborted);
+            await ctx.Response.WriteAsync(SettingsService.Inject(await File.ReadAllTextAsync(file, ctx.RequestAborted), settings), ctx.RequestAborted);
         });
     }
 }

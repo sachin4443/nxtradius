@@ -104,9 +104,8 @@ export const organizationLd = {
   alternateName: site.tagline,
   url: site.url,
   logo: site.url + site.logoPng,
-  email: site.email,
   address: { '@type': 'PostalAddress', addressCountry: 'IN' },
-  contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', email: site.email, availableLanguage: ['English', 'Hindi'] }],
+  contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', url: `${site.url}/contact`, availableLanguage: ['English', 'Hindi'] }],
 };
 
 export const breadcrumbLd = (items: { name: string; path: string }[]) => ({

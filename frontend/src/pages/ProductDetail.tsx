@@ -60,7 +60,7 @@ export default function ProductDetail() {
           <div className="row g-5 align-items-center">
             <div className="col-lg-6">
               <div className="d-flex align-items-center gap-3 mb-2">
-                <span className="icon-tile" style={{ background: p.accent, width: 52, height: 52 }}><Icon name={p.icon} size={26} /></span>
+                <span className="icon-3d" style={{ ['--c' as string]: p.accent }}><Icon name={p.icon} size={26} /></span>
                 <span className="chip blue">{categories[p.category].label}</span>
               </div>
               <h1>{p.name}</h1>
@@ -146,7 +146,7 @@ export default function ProductDetail() {
             {p.features.map((f, i) => (
               <div key={f.title} className="col-md-6 col-lg-4 reveal" style={{ ['--d' as string]: `${(i % 3) * 0.06}s` }}>
                 <div className="card-x hover card-pad">
-                  <span className="icon-tile mb-3" style={{ background: p.accent, width: 44, height: 44 }}><Icon name={f.icon} size={21} /></span>
+                  <span className="icon-3d sm mb-3" style={{ ['--c' as string]: p.accent }}><Icon name={f.icon} size={21} /></span>
                   <h3 className="h5">{f.title}</h3>
                   <p className="text-muted-2 m-0" style={{ fontSize: '.94rem' }}>{f.text}</p>
                 </div>
@@ -194,7 +194,6 @@ export default function ProductDetail() {
                 <span className="icon-soft mb-3"><Server size={22} /></span>
                 <h2 className="h5">Technical capabilities</h2>
                 <CheckList items={p.capabilities} />
-                <div className="tech-row mt-4">{p.tech.map((t) => <span key={t}>{t}</span>)}</div>
               </div>
             </div>
             <div className="col-lg-4 reveal" style={{ ['--d' as string]: '.06s' }}>
